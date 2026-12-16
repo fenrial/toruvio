@@ -50,11 +50,13 @@ export const AddonOrderScreen = {
     if (token !== this.mountToken) {
       return;
     }
-    this.addons = (Array.isArray(addons) ? addons : []).map((addon) => ({
-      url: String(addon?.url || addon?.baseUrl || "").trim(),
-      name: String(addon?.displayName || addon?.name || addon?.url || "").trim(),
-      version: String(addon?.version || "").trim()
-    }));
+    this.addons = (Array.isArray(addons) ? addons : [])
+      .filter((addon) => !addon?.builtin)
+      .map((addon) => ({
+        url: String(addon?.url || addon?.baseUrl || "").trim(),
+        name: String(addon?.displayName || addon?.name || addon?.url || "").trim(),
+        version: String(addon?.version || "").trim()
+      }));
   },
 
   async render() {

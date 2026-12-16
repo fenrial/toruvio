@@ -309,7 +309,9 @@ const AddonRemotePage = {
     this.isBootstrapping = true;
     this.render();
 
-    this.draftAddons = await addonRepository.getInstalledAddons({ includeDisabled: true });
+    this.draftAddons = (await addonRepository.getInstalledAddons({ includeDisabled: true })).filter(
+      (addon) => !addon?.builtin
+    );
     this.collections = CollectionsStore.get();
     this.catalogPrefs = clonePrefs(HomeCatalogStore.get());
     this.rebuildCatalogItems();

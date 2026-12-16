@@ -199,6 +199,27 @@ export class LibraryRepository {
     return this.withAddonLibraryEvent(item, sourceMode, () => this.toggleDefaultInternal(item, { ...options, sourceMode }));
   }
 
+  async addToLibrary(item, options = {}) {
+    const sourceMode = options.sourceMode || (await this.getSourceMode());
+    return this.withAddonLibraryEvent(item, sourceMode, async () => {
+      const snapshot = await this.getMembershipSnapshot(item, { sourceMode });
+      const alreadySaved = Object.values(snapshot?.listMembership || {}).some(Boolean);
+      if (alreadySaved) {
+        return {
+          sourceMode,
+          added: false,
+          isSavedInLibrary: true,
+          requiresRemovalConfirmation: false
+        };
+      }
+      const result = await this.toggleDefaultInternal(item, { ...options, sourceMode });
+      return {
+        ...result,
+        added: result?.isSavedInLibrary === true
+      };
+    });
+  }
+
   async toggleDefaultInternal(item, options = {}) {
     const profileId = ProfileManager.getActiveProfileId();
     const sourceMode = options.sourceMode || (await this.getSourceMode());

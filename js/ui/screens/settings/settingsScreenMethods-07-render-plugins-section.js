@@ -125,6 +125,14 @@ export function createSettingsScreenMethods07() {
         this.integrationView = "animeskip";
         this.contentFocusKey = "integration:back";
       });
+      this.actionMap.set("integration:hub:torrentio", () => {
+        this.integrationView = "torrentio";
+        this.contentFocusKey = "integration:back";
+      });
+      this.actionMap.set("integration:hub:qbittorrent", () => {
+        this.integrationView = "qbittorrent";
+        this.contentFocusKey = "integration:back";
+      });
 
       return `
             ${this.renderSectionHeader(SECTION_META.find((item) => item.id === "integration"))}
@@ -149,6 +157,24 @@ export function createSettingsScreenMethods07() {
                   focusKey: "integration:hub:animeskip",
                   title: t("settings.integration.animeskip.label"),
                   subtitle: t("settings.integration.animeskip.subtitle")
+                })}
+                ${this.renderActionRow({
+                  focusKey: "integration:hub:torrentio",
+                  title: t("settings.integration.torrentio.label", {}, "Torrentio"),
+                  subtitle: t(
+                    "settings.integration.torrentio.hubSubtitle",
+                    {},
+                    "Torrent search provider for movies and series"
+                  )
+                })}
+                ${this.renderActionRow({
+                  focusKey: "integration:hub:qbittorrent",
+                  title: t("settings.integration.qbittorrent.label", {}, "qBittorrent"),
+                  subtitle: t(
+                    "settings.integration.qbittorrent.hubSubtitle",
+                    {},
+                    "Send torrents from streams to your qBittorrent server"
+                  )
                 })}
               </div>
             </div>

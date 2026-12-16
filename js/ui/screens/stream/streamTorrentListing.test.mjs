@@ -149,3 +149,80 @@ test("enabling P2P from the consent dialog persists the setting and continues pl
   assert.equal(ctx.pendingP2pPlay, null);
   assert.deepEqual(plays, [{ streamId: "torrent-1", options: { autoSelected: true } }]);
 });
+
+const { createStreamScreenMethods13 } = await import("./streamScreenMethods-13-qbittorrent-tab.js");
+const { createStreamScreenMethods12 } = await import("./streamScreenMethods-12-qbittorrent.js");
+const { buildLibraryItemFromStreamParams } = await import("./streamScreenHelpers-04-library-item.js");
+const { savedLibraryRepository } = await import("../../../data/repository/savedLibraryRepository.js");
+
+test("downloaded torrent items are added to the local library once", async () => {
+  const params = {
+    itemId: "tt1234567",
+    itemType: "series",
+    itemTitle: "Library Test Series",
+    imdbId: "tt1234567",
+    year: "2024",
+    poster: "https://example.test/poster.jpg",
+    backdrop: "https://example.test/backdrop.jpg",
+    genres: ["Action", "Drama"]
+  };
+  const built = buildLibraryItemFromStreamParams(params);
+  assert.equal(built.itemId, "tt1234567");
+  assert.equal(built.itemType, "series");
+  assert.equal(built.title, "Library Test Series");
+  assert.equal(built.year, 2024);
+  assert.equal(built.releaseInfo, "2024");
+  assert.equal(built.imdbId, "tt1234567");
+  assert.equal(built.background, "https://example.test/backdrop.jpg");
+  assert.deepEqual(built.genres, ["Action", "Drama"]);
+  assert.equal(buildLibraryItemFromStreamParams({}), null);
+
+  const methods = createStreamScreenMethods12();
+  const ctx = { ...methods, params };
+  assert.equal(await ctx.addDownloadedStreamToLibrary(), true);
+  assert.equal(await savedLibraryRepository.isSaved("tt1234567"), true);
+  const afterFirst = await savedLibraryRepository.getAll(1000);
+  const matching = afterFirst.filter((item) => item.contentId === "tt1234567");
+  assert.equal(matching.length, 1);
+  assert.equal(matching[0].contentType, "series");
+  assert.equal(matching[0].title, "Library Test Series");
+  assert.equal(matching[0].poster, "https://example.test/poster.jpg");
+  assert.equal(matching[0].year, 2024);
+
+  assert.equal(await ctx.addDownloadedStreamToLibrary(), true);
+  const afterSecond = await savedLibraryRepository.getAll(1000);
+  assert.equal(
+    afterSecond.filter((item) => item.contentId === "tt1234567").length,
+    1
+  );
+});
+
+test("qBittorrent cards carry the episode metadata used by playback", () => {
+  const methods = createStreamScreenMethods13();
+  assert.deepEqual(
+    methods.getSelectedPlaybackEpisode.call(
+      {},
+      {
+        playbackSeason: "2",
+        playbackEpisode: "5",
+        playbackVideoId: "s2e5",
+        playbackEpisodeTitle: "Episode title"
+      }
+    ),
+    { season: 2, episode: 5, videoId: "s2e5", title: "Episode title" }
+  );
+  assert.equal(methods.getSelectedPlaybackEpisode.call({}, { playbackSeason: null, playbackEpisode: null }), null);
+
+  const next = methods.getNextEpisodeForPlayback.call(
+    {
+      params: {
+        episodes: [
+          { id: "s2e4", season: 2, episode: 4 },
+          { id: "s2e5", season: 2, episode: 5 }
+        ]
+      }
+    },
+    { season: 2, episode: 4 }
+  );
+  assert.equal(next?.id, "s2e5");
+});

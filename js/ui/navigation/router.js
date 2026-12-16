@@ -9,6 +9,7 @@ import { ProfileSelectionScreen } from "../../core/profile/profileSelectionScree
 import { MetaDetailsScreen } from "../screens/detail/metaDetailsScreen.js";
 import { LibraryScreen } from "../screens/library/libraryScreen.js";
 import { CalendarScreen } from "../screens/calendar/calendarScreen.js";
+import { DownloadsScreen } from "../screens/downloads/downloadsScreen.js";
 import { SearchScreen } from "../screens/search/searchScreen.js";
 import { DiscoverScreen } from "../screens/search/discoverScreen.js";
 import { SettingsScreen } from "../screens/settings/settingsScreen.js";
@@ -55,6 +56,7 @@ export {
   MetaDetailsScreen,
   LibraryScreen,
   CalendarScreen,
+  DownloadsScreen,
   SearchScreen,
   DiscoverScreen,
   SettingsScreen,
@@ -191,6 +193,7 @@ Object.assign(Router, {
     detail: MetaDetailsScreen,
     library: LibraryScreen,
     calendar: CalendarScreen,
+    downloads: DownloadsScreen,
     search: SearchScreen,
     discover: DiscoverScreen,
     settings: SettingsScreen,

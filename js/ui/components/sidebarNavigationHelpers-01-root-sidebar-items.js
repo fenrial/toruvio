@@ -52,6 +52,15 @@ export const ROOT_SIDEBAR_ITEMS = [
       '<path fill-rule="evenodd" d="M8 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1ZM5 9v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9H5Z"/>'
   },
   {
+    action: "gotoDownloads",
+    route: "downloads",
+    labelKey: "sidebar.downloads",
+    iconType: "svg",
+    viewBox: "0 0 24 24",
+    iconMarkup:
+      '<path fill-rule="evenodd" clip-rule="evenodd" d="M12 2a1 1 0 0 1 1 1v9.586l2.293-2.293a1 1 0 0 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 1 1 1.414-1.414L11 12.586V3a1 1 0 0 1 1-1ZM4 16a1 1 0 0 1 1 1v2h14v-2a1 1 0 1 1 2 0v2.5A1.5 1.5 0 0 1 19.5 21h-15A1.5 1.5 0 0 1 3 19.5V17a1 1 0 0 1 1-1Z"/>'
+  },
+  {
     action: "gotoSettings",
     route: "settings",
     labelKey: "sidebar.settings",

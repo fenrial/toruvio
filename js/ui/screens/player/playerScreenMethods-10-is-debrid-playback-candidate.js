@@ -15,6 +15,8 @@ export function createPlayerScreenMethods10() {
     scheduleDeferredEngineFsRemoval
   } = internals;
 
+  const isBrowserPlatform = () => typeof Environment?.isBrowser === "function" && Environment.isBrowser();
+
   return {
     isDebridPlaybackCandidate(streamCandidate = this.getCurrentStreamCandidate()) {
       const stream = streamCandidate?.raw || streamCandidate || {};
@@ -69,7 +71,7 @@ export function createPlayerScreenMethods10() {
       return this.streamCandidates.find((entry) => String(entry?.url || "").trim() === normalized) || null;
     },
     getEngineFsStateForStream(streamCandidate = null) {
-      if (Environment.isWebOS()) {
+      if (Environment.isWebOS() || isBrowserPlatform()) {
         const state = WebOsEngineFsResolver.getResolvedStreamState(streamCandidate || {});
         if (state) {
           return state;
@@ -93,7 +95,7 @@ export function createPlayerScreenMethods10() {
           return null;
         }
         const isLocalPlayback = isLocalEngineFsUrl(playbackUrl);
-        if ((Environment.isTizen() || Environment.isWebOS()) && !isLocalPlayback) {
+        if ((Environment.isTizen() || Environment.isWebOS() || isBrowserPlatform()) && !isLocalPlayback) {
           return null;
         }
         const fileIdx = Number(match[2]);
@@ -236,9 +238,9 @@ export function createPlayerScreenMethods10() {
       if (!state?.infoHash) {
         return;
       }
-      if (state.kind === "tizen-streaming-server") {
+      if (state.kind === "tizen-streaming-server" || isBrowserPlatform()) {
         this.stopEngineFsKeepAlive();
-        logEngineFsDebug("EngineFS keepalive skipped for Tizen local service", {
+        logEngineFsDebug("EngineFS keepalive skipped for local service", {
           infoHash: state.infoHash,
           fileIdx: state.fileIdx
         });

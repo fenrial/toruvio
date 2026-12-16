@@ -129,16 +129,52 @@ export function createStreamScreenMethods10() {
         return;
       }
       streamRepository.setLocalPluginSearchPaused(true);
-      const playerStreamCandidates = this.getFilteredStreams();
       const itemType = normalizeType(this.params?.itemType);
       const playerEpisodes =
         itemType === "series" || itemType === "tv" ? (Array.isArray(this.params?.episodes) ? this.params.episodes : null) : [];
-      const startFromBeginning = Boolean(this.params?.startFromBeginning);
-      const routeResumeProgress = {
-        positionMs: Number(this.params?.resumePositionMs || 0) || 0,
-        progressPercent: this.params?.resumeProgressPercent,
-        durationMs: Number(this.params?.resumeDurationMs || 0) || 0
-      };
+      const playbackEpisode = this.getSelectedPlaybackEpisode?.(selected) || null;
+      // The player treats candidates as alternative sources for one episode.
+      // A qBittorrent card can point at a different episode, so pass only that
+      // card instead of the whole downloaded-episode list.
+      const playerStreamCandidates = playbackEpisode ? [selected] : filtered;
+      const effectiveSeason = playbackEpisode
+        ? playbackEpisode.season
+        : this.params?.season == null
+          ? null
+          : Number(this.params.season);
+      const effectiveEpisode = playbackEpisode
+        ? playbackEpisode.episode
+        : this.params?.episode == null
+          ? null
+          : Number(this.params.episode);
+      const effectiveVideoId = playbackEpisode
+        ? playbackEpisode.videoId || null
+        : this.params?.videoId || null;
+      const effectiveEpisodeTitle = playbackEpisode
+        ? playbackEpisode.title || ""
+        : this.params?.episodeTitle || "";
+      const nextPlaybackEpisode = playbackEpisode
+        ? this.getNextEpisodeForPlayback?.(playbackEpisode) || null
+        : null;
+      // Route resume data belongs to the episode the source page was opened
+      // for. When a qBittorrent card points at another episode, look up that
+      // episode's own progress instead of seeking with the route's timestamp.
+      const playbackMatchesRoute =
+        !playbackEpisode ||
+        (Number(this.params?.season) === playbackEpisode.season &&
+          Number(this.params?.episode) === playbackEpisode.episode &&
+          (!playbackEpisode.videoId ||
+            !this.params?.videoId ||
+            String(this.params.videoId) === playbackEpisode.videoId));
+      const startFromBeginning =
+        playbackMatchesRoute && Boolean(this.params?.startFromBeginning);
+      const routeResumeProgress = playbackMatchesRoute
+        ? {
+            positionMs: Number(this.params?.resumePositionMs || 0) || 0,
+            progressPercent: this.params?.resumeProgressPercent,
+            durationMs: Number(this.params?.resumeDurationMs || 0) || 0
+          }
+        : { positionMs: 0, progressPercent: null, durationMs: 0 };
       const hasRouteResume = !startFromBeginning && isWatchProgressInProgress(routeResumeProgress);
       let resumePositionMs = hasRouteResume ? routeResumeProgress.positionMs : 0;
       let resumeProgressPercent = hasRouteResume ? routeResumeProgress.progressPercent : null;
@@ -147,9 +183,9 @@ export function createStreamScreenMethods10() {
         const resumeTarget =
           itemType === "series" || itemType === "tv"
             ? {
-                videoId: this.params?.videoId || null,
-                season: this.params?.season,
-                episode: this.params?.episode
+                videoId: effectiveVideoId,
+                season: effectiveSeason,
+                episode: effectiveEpisode
               }
             : {};
         const resumeProgress = await watchProgressRepository.getResumeByContentId(this.params?.itemId, resumeTarget).catch((error) => {
@@ -181,22 +217,25 @@ export function createStreamScreenMethods10() {
             this.params?.originalLanguage ||
             this.params?.original_language ||
             null,
-          videoId: this.params?.videoId || null,
+          videoId: effectiveVideoId,
           resumePositionMs,
           resumeProgressPercent,
           resumeDurationMs,
           startFromBeginning,
-          episodeLabel: this.params?.season && this.params?.episode ? `S${this.params.season}E${this.params.episode}` : null,
+          episodeLabel:
+            effectiveSeason != null && effectiveEpisode != null
+              ? `S${effectiveSeason}E${effectiveEpisode}`
+              : null,
           playerTitle: this.params?.itemTitle || this.params?.playerTitle || "Untitled",
-          playerSubtitle: this.params?.episodeTitle || this.params?.playerSubtitle || "",
-          playerEpisodeTitle: this.params?.episodeTitle || "",
+          playerSubtitle: effectiveEpisodeTitle || this.params?.playerSubtitle || "",
+          playerEpisodeTitle: effectiveEpisodeTitle,
           playerReleaseYear: cachedLink?.year || this.params?.year || this.params?.playerReleaseYear || "",
           playerBackdropUrl: this.getBackdropUrl() || null,
           playerLogoUrl: this.params?.logo || null,
           parentalWarnings: this.params?.parentalWarnings || null,
           parentalGuide: this.params?.parentalGuide || null,
-          season: this.params?.season == null ? null : Number(this.params.season),
-          episode: this.params?.episode == null ? null : Number(this.params.episode),
+          season: effectiveSeason,
+          episode: effectiveEpisode,
           episodes: playerEpisodes,
           streamCandidates: playerStreamCandidates,
           preferredStreamId: selected.id,
@@ -215,13 +254,29 @@ export function createStreamScreenMethods10() {
           autoPlayNav: Boolean(autoSelected),
           streamRouteParams: this.params ? { ...this.params } : null,
           fromDetailRoute: Boolean(this.params?.fromDetailRoute),
-          nextEpisodeVideoId: this.params?.nextEpisodeVideoId || null,
-          nextEpisodeLabel: this.params?.nextEpisodeLabel || null,
-          nextEpisodeSeason: this.params?.nextEpisodeSeason ?? null,
-          nextEpisodeEpisode: this.params?.nextEpisodeEpisode ?? null,
-          nextEpisodeTitle: this.params?.nextEpisodeTitle || "",
-          nextEpisodeReleased: this.params?.nextEpisodeReleased || "",
-          nextEpisodeMetadataResolved: this.params?.nextEpisodeMetadataResolved ?? null
+          nextEpisodeVideoId: playbackEpisode
+            ? nextPlaybackEpisode?.id || null
+            : this.params?.nextEpisodeVideoId || null,
+          nextEpisodeLabel: playbackEpisode
+            ? nextPlaybackEpisode
+              ? `S${nextPlaybackEpisode.season}E${nextPlaybackEpisode.episode}`
+              : null
+            : this.params?.nextEpisodeLabel || null,
+          nextEpisodeSeason: playbackEpisode
+            ? nextPlaybackEpisode?.season ?? null
+            : this.params?.nextEpisodeSeason ?? null,
+          nextEpisodeEpisode: playbackEpisode
+            ? nextPlaybackEpisode?.episode ?? null
+            : this.params?.nextEpisodeEpisode ?? null,
+          nextEpisodeTitle: playbackEpisode
+            ? nextPlaybackEpisode?.title || ""
+            : this.params?.nextEpisodeTitle || "",
+          nextEpisodeReleased: playbackEpisode
+            ? nextPlaybackEpisode?.released || ""
+            : this.params?.nextEpisodeReleased || "",
+          nextEpisodeMetadataResolved: playbackEpisode
+            ? null
+            : this.params?.nextEpisodeMetadataResolved ?? null
         },
         playerNavigationOptions
       );
@@ -425,6 +480,9 @@ export function createStreamScreenMethods10() {
         current = this.container.querySelector(".focusable.focused");
       }
       if (!current) {
+        return;
+      }
+      if (this.handleTorrentLongPressKeyDown?.(event)) {
         return;
       }
       const action = String(current.dataset.action || "");

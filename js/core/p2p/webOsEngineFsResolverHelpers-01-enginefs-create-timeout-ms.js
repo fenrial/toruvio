@@ -14,6 +14,55 @@ export function isP2pEnabledForActiveProfile() {
 
 export const LOCAL_HOST_NAMES = new Set(["127.0.0.1", "localhost", "::1"]);
 
+export const LOCAL_BROWSER_ENGINEFS_PROBE_TIMEOUT_MS = 1800;
+
+export const LOCAL_ENGINEFS_PORTS = [2710, 2711, 2712, 2713, 2714];
+
+let cachedLocalEngineFsBaseUrl = "";
+
+export function getCachedLocalEngineFsBaseUrl() {
+  return cachedLocalEngineFsBaseUrl;
+}
+
+export function getLocalEngineFsCandidateBaseUrls() {
+  const candidates = [];
+  const addCandidate = (value) => {
+    const normalized = normalizeBaseUrl(value);
+    if (normalized && !candidates.includes(normalized)) {
+      candidates.push(normalized);
+    }
+  };
+  addCandidate(globalThis.location?.origin || "");
+  LOCAL_ENGINEFS_PORTS.forEach((port) => addCandidate(`http://127.0.0.1:${port}`));
+  return candidates;
+}
+
+export async function discoverLocalEngineFsBaseUrl({
+  timeoutMs = LOCAL_BROWSER_ENGINEFS_PROBE_TIMEOUT_MS
+} = {}) {
+  if (!globalThis.location) {
+    cachedLocalEngineFsBaseUrl = "";
+    return "";
+  }
+  const candidates = getLocalEngineFsCandidateBaseUrls();
+  const probes = await Promise.all(
+    candidates.map(async (candidate) => {
+      try {
+        const response = await withTimeout(
+          fetch(`${candidate}/settings`, { method: "GET", cache: "no-store" }),
+          timeoutMs,
+          "EngineFS settings probe timed out"
+        );
+        return response?.ok ? candidate : "";
+      } catch (_) {
+        return "";
+      }
+    })
+  );
+  cachedLocalEngineFsBaseUrl = probes.find(Boolean) || "";
+  return cachedLocalEngineFsBaseUrl;
+}
+
 export function logEngineFsDebug(...args) {
   if (globalThis.__NUVIO_DEBUG_ENGINEFS__) {
     console.info(...args);

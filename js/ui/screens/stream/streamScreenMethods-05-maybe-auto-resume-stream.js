@@ -259,7 +259,22 @@ export function createStreamScreenMethods05() {
       }, 1600);
     },
     getOrderedFilterNames() {
-      return getOrderedFilterNames(this.sourceChips, this.streams);
+      const names = getOrderedFilterNames(this.sourceChips, this.streams);
+      // Keep the downloaded-episodes tab directly beside Torrentio instead of
+      // leaving it at the end of the add-on order.
+      if (!names.includes("qBittorrent")) {
+        return names;
+      }
+      const withoutQbittorrent = names.filter((name) => name !== "qBittorrent");
+      const torrentioIndex = withoutQbittorrent.findIndex((name) =>
+        /^torrentio\b/i.test(String(name || ""))
+      );
+      withoutQbittorrent.splice(
+        torrentioIndex >= 0 ? torrentioIndex + 1 : withoutQbittorrent.length,
+        0,
+        "qBittorrent"
+      );
+      return withoutQbittorrent;
     },
     getFilteredStreams(filter = this.addonFilter) {
       // Cache the sorted/filtered result so focus navigation (which re-requests

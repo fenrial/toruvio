@@ -5,6 +5,7 @@ export function createWebOsEngineFsResolverMethods02() {
   const {
     Platform,
     requestWebOsCompanionService,
+    discoverLocalEngineFsBaseUrl,
     isP2pEnabledForActiveProfile,
     logEngineFsDebug,
     normalizeInfoHash,
@@ -30,7 +31,7 @@ export function createWebOsEngineFsResolverMethods02() {
       if (getDirectPlaybackUrl(stream)) {
         return { status: "success", stream };
       }
-      if (Platform.isWebOS() && !isP2pEnabledForActiveProfile()) {
+      if (!isP2pEnabledForActiveProfile()) {
         return {
           status: "disabled",
           detail: "P2P is disabled for the active profile"
@@ -58,19 +59,38 @@ export function createWebOsEngineFsResolverMethods02() {
         // Get companion status to attempt to discover a public baseUrl in settings
         let statusPayload = {};
         let statusError = "";
-        try {
-          // The first torrent playback also cold-starts the companion service and
-          // its local media runtime, so allow the full service-start window here.
-          const statusResult = await requestWebOsCompanionService({
-            method: "status",
-            parameters: {},
-            timeoutMs: 30000,
-            retryOnFailure: false
-          });
-          statusPayload = statusResult?.payload || {};
-        } catch (error) {
-          statusPayload = {};
-          statusError = describeError(error);
+        if (Platform.isWebOS()) {
+          try {
+            // The first torrent playback also cold-starts the companion service and
+            // its local media runtime, so allow the full service-start window here.
+            const statusResult = await requestWebOsCompanionService({
+              method: "status",
+              parameters: {},
+              timeoutMs: 30000,
+              retryOnFailure: false
+            });
+            statusPayload = statusResult?.payload || {};
+          } catch (error) {
+            statusPayload = {};
+            statusError = describeError(error);
+          }
+        } else if (Platform.isBrowser()) {
+          try {
+            const localBaseUrl = await discoverLocalEngineFsBaseUrl();
+            if (localBaseUrl) {
+              statusPayload = {
+                returnValue: true,
+                url: localBaseUrl,
+                settingsReachable: true,
+                settingsBody: ""
+              };
+            } else {
+              statusError = "Local EngineFS runtime is unavailable. Run npm run serve for browser torrent playback.";
+            }
+          } catch (error) {
+            statusPayload = {};
+            statusError = describeError(error);
+          }
         }
 
         const parseSettingsBase = (payload) => {

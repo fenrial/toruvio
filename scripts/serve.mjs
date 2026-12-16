@@ -3,12 +3,18 @@ import os from "node:os";
 import path from "node:path";
 import { readFile, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { buildRuntimeEnvScript, readEnvProperties } from "./envProperties.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
+const require = createRequire(import.meta.url);
+const { createQbittorrentProxyHandler } = require(
+  path.join(rootDir, "services", "webos", "src", "qbittorrentProxy.js")
+);
+const qbittorrentProxyHandler = createQbittorrentProxyHandler();
 const host = process.env.HOST || "0.0.0.0";
 const port = Number(process.env.PORT || 4173);
 const mediaRuntimePath = path.join(rootDir, "services", "webos", "runtime", "media-http.cjs");
@@ -38,6 +44,18 @@ const mimeTypes = {
 
 function getContentType(filePath) {
   return mimeTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream";
+}
+
+function isLoopbackAddress(address) {
+  let value = String(address || "").trim().toLowerCase();
+  if (!value) {
+    return false;
+  }
+  if (value === "::1" || value === "0:0:0:0:0:0:0:1") {
+    return true;
+  }
+  value = value.replace(/^::ffff:/, "");
+  return /^127(?:\.\d{1,3}){3}$/.test(value);
 }
 
 function getLanUrls() {
@@ -181,27 +199,124 @@ async function ensureLocalMediaRuntime() {
   return null;
 }
 
-async function proxyLocalMediaRequest(request, response, pathname) {
-  const mediaPort = await findLocalMediaServerPort();
-  if (!mediaPort) {
-    response.writeHead(503, {
-      "Cache-Control": "no-store",
-      "Content-Type": "application/json; charset=utf-8"
-    });
-    response.end(JSON.stringify({ error: "Local media server unavailable" }));
-    return true;
-  }
+function isEngineFsProxyPath(pathname) {
+  return (
+    pathname === "/settings" ||
+    pathname.startsWith("/tracks/") ||
+    /^\/[0-9a-fA-F]{40}(?:\/|$)/.test(pathname)
+  );
+}
 
-  const proxied = await requestLocalMediaPath(mediaPort, pathname, {
-    method: request.method || "GET",
-    timeoutMs: 6000
+function proxyLocalMediaRequest(request, response, requestPath) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (!settled) {
+        settled = true;
+        resolve(true);
+      }
+    };
+
+    findLocalMediaServerPort()
+      .then((mediaPort) => {
+        if (!mediaPort) {
+          response.writeHead(503, {
+            "Cache-Control": "no-store",
+            "Content-Type": "application/json; charset=utf-8"
+          });
+          response.end(JSON.stringify({ error: "Local media server unavailable" }));
+          finish();
+          return;
+        }
+
+        const method = String(request.method || "GET").toUpperCase();
+        const headers = { host: `127.0.0.1:${mediaPort}` };
+        for (const name of ["range", "if-range", "content-type", "content-length", "accept"]) {
+          const value = request.headers[name];
+          if (value != null && value !== "") {
+            headers[name] = value;
+          }
+        }
+
+        const upstream = http.request(
+          {
+            host: "127.0.0.1",
+            port: mediaPort,
+            path: requestPath,
+            method,
+            headers
+          },
+          (upstreamResponse) => {
+            const responseHeaders = {};
+            for (const name of [
+              "content-type",
+              "content-length",
+              "content-range",
+              "accept-ranges",
+              "content-disposition",
+              "cache-control",
+              "transfermode.dlna.org",
+              "contentfeatures.dlna.org"
+            ]) {
+              const value = upstreamResponse.headers[name];
+              if (value != null) {
+                responseHeaders[name] = Array.isArray(value) ? value.join(", ") : value;
+              }
+            }
+            if (!responseHeaders["content-type"]) {
+              responseHeaders["content-type"] = "application/octet-stream";
+            }
+            if (!responseHeaders["cache-control"]) {
+              responseHeaders["cache-control"] = "no-store";
+            }
+            response.writeHead(upstreamResponse.statusCode || 502, responseHeaders);
+            upstreamResponse.on("error", () => {
+              response.destroy();
+              finish();
+            });
+            upstreamResponse.on("end", finish);
+            upstreamResponse.pipe(response);
+          }
+        );
+
+        upstream.on("error", () => {
+          if (!response.headersSent) {
+            response.writeHead(502, {
+              "Cache-Control": "no-store",
+              "Content-Type": "application/json; charset=utf-8"
+            });
+            response.end(JSON.stringify({ error: "Local media server request failed" }));
+          } else {
+            response.destroy();
+          }
+          finish();
+        });
+
+        request.on("aborted", () => upstream.destroy());
+        response.on("close", () => {
+          if (!response.writableEnded) {
+            upstream.destroy();
+          }
+          finish();
+        });
+
+        if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+          upstream.end();
+        } else {
+          request.pipe(upstream);
+        }
+      })
+      .catch(() => {
+        if (!response.headersSent) {
+          response.writeHead(502, {
+            "Cache-Control": "no-store",
+            "Content-Type": "application/json; charset=utf-8"
+          });
+          response.end(JSON.stringify({ error: "Local media server request failed" }));
+        }
+        finish();
+      });
   });
-  response.writeHead(proxied.statusCode || 502, {
-    "Cache-Control": "no-store",
-    "Content-Type": proxied.headers["content-type"] || "application/json; charset=utf-8"
-  });
-  response.end(proxied.body);
-  return true;
 }
 
 const server = http.createServer(async (request, response) => {
@@ -217,7 +332,28 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
-    if (requestUrl.pathname === "/settings" || requestUrl.pathname.startsWith("/tracks/")) {
+    if (requestUrl.pathname === "/qbittorrent") {
+      if (!isLoopbackAddress(request.socket?.remoteAddress)) {
+        response.writeHead(403, {
+          "Cache-Control": "no-store",
+          "Content-Type": "application/json; charset=utf-8"
+        });
+        response.end(JSON.stringify({ ok: false, error: "Loopback clients only" }));
+        return;
+      }
+      qbittorrentProxyHandler(request, response);
+      return;
+    }
+
+    if (isEngineFsProxyPath(requestUrl.pathname)) {
+      if (!isLoopbackAddress(request.socket?.remoteAddress)) {
+        response.writeHead(403, {
+          "Cache-Control": "no-store",
+          "Content-Type": "application/json; charset=utf-8"
+        });
+        response.end(JSON.stringify({ error: "Loopback clients only" }));
+        return;
+      }
       await proxyLocalMediaRequest(
         request,
         response,
@@ -271,6 +407,9 @@ server.listen(port, host, async () => {
     mediaPort
       ? `Local media tracks endpoint: http://${localHost}:${port}/tracks/<media-url> -> 127.0.0.1:${mediaPort}`
       : "Local media tracks endpoint unavailable. Install/enable the media runtime to inspect internal tracks."
+  );
+  console.log(
+    `Local qBittorrent proxy: http://${localHost}:${port}/qbittorrent (loopback clients only)`
   );
   console.log(
     "Use one of the URLs above if you want to test the app over http(s) during development."

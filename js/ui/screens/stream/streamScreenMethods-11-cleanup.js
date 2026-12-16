@@ -15,6 +15,9 @@ export function createStreamScreenMethods11() {
       this.p2pConsentDialog?.destroy?.();
       this.p2pConsentDialog = null;
       this.pendingP2pPlay = null;
+      this.cleanupQbittorrentDownloadAction?.();
+      this.qbittorrentLoadToken = Number(this.qbittorrentLoadToken || 0) + 1;
+      this.qbittorrentStreams = [];
       this.loadToken = (this.loadToken || 0) + 1;
       this.playResolveToken = Number(this.playResolveToken || 0) + 1;
       this.nativePlayerRequestToken = Number(this.nativePlayerRequestToken || 0) + 1;

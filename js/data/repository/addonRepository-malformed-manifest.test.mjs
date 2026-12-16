@@ -89,7 +89,9 @@ test("one malformed manifest fails only its own add-on", async (t) => {
 
   const urls = [GOOD, ...Object.keys(MALFORMED)];
   const repository = repositoryWithUrls(urls);
-  const addons = await repository.getInstalledAddons({ force: true });
+  const addons = (await repository.getInstalledAddons({ force: true })).filter(
+    (addon) => !addon.builtin
+  );
   // The malformed add-ons stay installed as placeholders (Android parity), but
   // none of them resolves to a usable manifest.
   assert.equal(addons[0].id, "good");

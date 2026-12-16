@@ -1,0 +1,308 @@
+/* Downloads screen: qBittorrent transfer list. */
+.downloads-shell {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  --downloads-side-pad: min(5vw, 96px);
+  --downloads-gap: min(1.25vw, 24px);
+}
+
+.downloads-shell .downloads-main {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.downloads-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--downloads-gap);
+  padding: min(2.5vw, 48px) var(--downloads-side-pad) min(1.67vw, 32px);
+  flex: 0 0 auto;
+}
+
+.downloads-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: min(0.42vw, 8px);
+}
+
+.downloads-title {
+  margin: 0;
+  font-size: min(2.5vw, 48px);
+  line-height: min(3.33vw, 64px);
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-color);
+}
+
+.downloads-subtitle {
+  margin: 0;
+  min-height: min(1.25vw, 24px);
+  font-size: min(1.25vw, 24px);
+  line-height: min(1.67vw, 32px);
+  color: var(--text-secondary);
+}
+
+.downloads-header-actions {
+  display: flex;
+  align-items: center;
+  gap: min(0.83vw, 16px);
+  flex: 0 0 auto;
+}
+
+.downloads-header-button,
+.downloads-state-button,
+.downloads-action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: min(0.63vw, 12px);
+  height: min(4.17vw, 80px);
+  padding: 0 min(1.67vw, 32px);
+  border: 0;
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--text-color);
+  font: inherit;
+  font-size: min(1.46vw, 28px);
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.downloads-header-button .material-icons,
+.downloads-state-button .material-icons,
+.downloads-action-button .material-icons {
+  font-size: min(1.88vw, 36px);
+  width: min(1.88vw, 36px);
+  height: min(1.88vw, 36px);
+  line-height: 1;
+}
+
+.downloads-header-button.focused,
+.downloads-state-button.focused,
+.downloads-action-button.focused {
+  transform: scale(1.06);
+  background: var(--secondary-color);
+  color: #111111;
+  box-shadow: 0 0 0 4px var(--focus-color);
+}
+
+.downloads-action-danger.focused {
+  background: #ff5252;
+  color: #ffffff;
+}
+
+.downloads-banner {
+  margin: 0 var(--downloads-side-pad) min(1.25vw, 24px);
+  padding: min(0.83vw, 16px) min(1.25vw, 24px);
+  border-radius: min(0.83vw, 16px);
+  font-size: min(1.25vw, 24px);
+  line-height: min(1.67vw, 32px);
+}
+
+.downloads-banner-status {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-color);
+}
+
+.downloads-banner-error {
+  background: rgba(255, 82, 82, 0.18);
+  color: #ff9c9c;
+}
+
+.downloads-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--downloads-side-pad) min(2.5vw, 48px);
+  box-sizing: border-box;
+}
+
+.downloads-list {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: min(0.83vw, 16px);
+  padding: min(0.42vw, 8px) 0;
+  box-sizing: border-box;
+}
+
+.downloads-list::-webkit-scrollbar {
+  width: min(0.42vw, 8px);
+}
+
+.downloads-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.downloads-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--downloads-gap);
+  padding: min(1.25vw, 24px) min(1.67vw, 32px);
+  border-radius: min(1.25vw, 24px);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+}
+
+.downloads-row-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: min(0.42vw, 8px);
+}
+
+.downloads-row-heading {
+  display: flex;
+  align-items: center;
+  gap: min(0.83vw, 16px);
+  min-width: 0;
+}
+
+.downloads-row-name {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: min(1.46vw, 28px);
+  line-height: min(2.08vw, 40px);
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.downloads-row-state {
+  flex: 0 0 auto;
+  padding: min(0.21vw, 4px) min(0.63vw, 12px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-color);
+  font-size: min(0.94vw, 18px);
+  line-height: min(1.46vw, 28px);
+}
+
+.downloads-row-state.is-paused {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffd66b;
+}
+
+.downloads-row-meta {
+  font-size: min(1.04vw, 20px);
+  line-height: min(1.46vw, 28px);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.downloads-progress-track {
+  height: min(0.42vw, 8px);
+  margin-top: min(0.42vw, 8px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.downloads-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--secondary-color);
+  transition: width 300ms linear;
+}
+
+.downloads-row-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: min(0.63vw, 12px);
+}
+
+.downloads-state {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(0.83vw, 16px);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.downloads-state-icon.material-icons {
+  font-size: min(4.17vw, 96px);
+  width: min(4.17vw, 96px);
+  height: min(4.17vw, 96px);
+  line-height: 1;
+  color: var(--text-secondary);
+}
+
+.downloads-state h2 {
+  margin: 0;
+  font-size: min(1.67vw, 32px);
+  line-height: min(2.29vw, 44px);
+  color: var(--text-color);
+}
+
+.downloads-state p {
+  margin: 0;
+  max-width: min(35vw, 720px);
+  font-size: min(1.15vw, 24px);
+  line-height: min(1.67vw, 32px);
+  color: var(--text-secondary);
+}
+
+.downloads-state-actions {
+  display: flex;
+  align-items: center;
+  gap: min(0.83vw, 16px);
+  margin-top: min(0.42vw, 8px);
+}
+
+.downloads-state-button {
+  align-self: center;
+}
+
+.downloads-loading-spinner {
+  width: min(3.33vw, 64px);
+  height: min(3.33vw, 64px);
+}
+
+.downloads-rtl .downloads-row,
+.downloads-rtl .downloads-header {
+  direction: rtl;
+}
+
+body.performance-constrained .downloads-header-button,
+body.legacy-tizen .downloads-header-button,
+body.performance-constrained .downloads-state-button,
+body.legacy-tizen .downloads-state-button,
+body.performance-constrained .downloads-action-button,
+body.legacy-tizen .downloads-action-button {
+  transition: none;
+}
+
+body.performance-constrained .downloads-header-button.focused,
+body.legacy-tizen .downloads-header-button.focused,
+body.performance-constrained .downloads-state-button.focused,
+body.legacy-tizen .downloads-state-button.focused,
+body.performance-constrained .downloads-action-button.focused,
+body.legacy-tizen .downloads-action-button.focused {
+  transform: none;
+}
+
+body.performance-constrained .downloads-progress-fill,
+body.legacy-tizen .downloads-progress-fill {
+  transition: none;
+}

@@ -35,6 +35,34 @@ function rawGet(port, rawPath) {
   });
 }
 
+function rawPost(port, rawPath, payload) {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify(payload || {});
+    const req = http.request(
+      {
+        hostname: "127.0.0.1",
+        port,
+        path: rawPath,
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body)
+        }
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (c) => chunks.push(c));
+        res.on("end", () =>
+          resolve({ statusCode: res.statusCode, body: Buffer.concat(chunks).toString("utf8") })
+        );
+      }
+    );
+    req.setTimeout(3000, () => req.destroy(new Error("HTTP request timed out")));
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+
 test("scripts/serve.mjs rejects malformed percent-encoding and dotfiles with HTTP 400", async () => {
   const port = await allocateFreePort();
   const child = spawn(process.execPath, [path.join(rootDir, "scripts", "serve.mjs")], {
@@ -76,6 +104,60 @@ test("scripts/serve.mjs rejects malformed percent-encoding and dotfiles with HTT
 
     const dotfile = await rawGet(port, "/.gitignore");
     assert.equal(dotfile.statusCode, 400, "Dotfile paths must return 400");
+
+    const blockedTarget = await rawPost(port, "/qbittorrent", {
+      baseUrl: "http://169.254.169.254:8080",
+      method: "GET",
+      path: "/api/v2/app/version"
+    });
+    assert.equal(blockedTarget.statusCode, 403);
+    assert.equal(JSON.parse(blockedTarget.body).ok, false);
+
+    const mockQbittorrent = http.createServer((req, res) => {
+      if (req.url === "/api/v2/auth/login" && req.method === "POST") {
+        res.writeHead(200, {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Set-Cookie": "SID=test-session; HttpOnly; Path=/"
+        });
+        res.end("Ok.");
+        return;
+      }
+      if (req.url === "/api/v2/app/version") {
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("v5.0.0");
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise((resolve) => mockQbittorrent.listen(0, "127.0.0.1", resolve));
+    try {
+      const mockPort = mockQbittorrent.address().port;
+      const login = await rawPost(port, "/qbittorrent", {
+        baseUrl: `http://127.0.0.1:${mockPort}`,
+        method: "POST",
+        path: "/api/v2/auth/login",
+        body: "username=admin&password=secret",
+        contentType: "application/x-www-form-urlencoded"
+      });
+      assert.equal(login.statusCode, 200);
+      const loginEnvelope = JSON.parse(login.body);
+      assert.equal(loginEnvelope.ok, true);
+      assert.equal(loginEnvelope.status, 200);
+      assert.equal(loginEnvelope.body, "Ok.");
+      assert.equal(loginEnvelope.sid, "test-session");
+
+      const version = await rawPost(port, "/qbittorrent", {
+        baseUrl: `http://127.0.0.1:${mockPort}`,
+        method: "GET",
+        path: "/api/v2/app/version",
+        sid: loginEnvelope.sid
+      });
+      assert.equal(version.statusCode, 200);
+      assert.equal(JSON.parse(version.body).body, "v5.0.0");
+    } finally {
+      await new Promise((resolve) => mockQbittorrent.close(resolve));
+    }
   } finally {
     child.kill();
     await new Promise((resolve) => {

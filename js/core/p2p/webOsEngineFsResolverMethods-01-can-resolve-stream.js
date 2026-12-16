@@ -7,13 +7,19 @@ export function createWebOsEngineFsResolverMethods01() {
 
   return {
     supportsP2p() {
-      return Platform.isWebOS() && isWebOsCompanionServiceAvailable();
+      if (Platform.isWebOS()) {
+        return isWebOsCompanionServiceAvailable();
+      }
+      // The local dev server (npm run serve) exposes the bundled EngineFS
+      // runtime on the same origin so torrent playback can be tested in a PC
+      // browser. Real TV builds keep using the webOS companion service.
+      return Platform.isBrowser();
     },
     isTorrentStream(stream = {}) {
       return Boolean(getInfoHash(stream));
     },
     canResolveStream(stream = {}) {
-      return Platform.isWebOS() && isWebOsCompanionServiceAvailable() && isP2pEnabledForActiveProfile() && Boolean(getInfoHash(stream));
+      return this.supportsP2p() && isP2pEnabledForActiveProfile() && Boolean(getInfoHash(stream));
     },
     getResolvedStreamState(stream = {}) {
       const state = normalizeEngineFsState(stream.engineFs || stream.raw?.engineFs || null);

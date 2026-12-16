@@ -10,6 +10,7 @@ export function createPlayerScreenMethods36() {
   const {
     PlayerController,
     requestWebOsCompanionService,
+    Environment,
     STARTUP_PLAYBACK_ADVANCE_EPSILON_SECONDS,
     PLAYBACK_ENGINE_VALIDATION_WINDOW_MS,
     PLAYBACK_ENGINE_VALIDATION_MAX_PROGRESS_GAP_SECONDS,
@@ -440,10 +441,12 @@ export function createPlayerScreenMethods36() {
             statsUrl,
             error: String(error?.message || error || "")
           });
-          try {
-            await requestWebOsCompanionService({ method: "status", parameters: {} });
-          } catch (_) {
-            // Recovery is best-effort; retry logic will decide the next step.
+          if (typeof Environment?.isWebOS === "function" && Environment.isWebOS()) {
+            try {
+              await requestWebOsCompanionService({ method: "status", parameters: {} });
+            } catch (_) {
+              // Recovery is best-effort; retry logic will decide the next step.
+            }
           }
         }
         return null;

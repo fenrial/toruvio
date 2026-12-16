@@ -94,7 +94,8 @@ export function createPlayerScreenMethods16() {
     getTorrentOverlayData(stats = null) {
       // These TV runtimes expose P2P/EngineFS stats through the runtime,
       // so the overlay stays shared across WebOS and Tizen.
-      const supportsP2pStatsOverlay = Environment.isWebOS() || Environment.isTizen();
+      const supportsP2pStatsOverlay =
+        Environment.isWebOS() || Environment.isTizen() || (typeof Environment.isBrowser === "function" && Environment.isBrowser());
       if (
         !supportsP2pStatsOverlay ||
         !this.currentEngineFsStream ||

@@ -2,6 +2,8 @@ import { renderDebridIntegrationDetail } from "./settingsIntegrationDetailDebrid
 import { renderTmdbIntegrationDetail } from "./settingsIntegrationDetailTmdb.js";
 import { renderMdblistIntegrationDetail } from "./settingsIntegrationDetailMdblist.js";
 import { renderAnimeskipIntegrationDetail } from "./settingsIntegrationDetailAnimeskip.js";
+import { renderTorrentioIntegrationDetail } from "./settingsIntegrationDetailTorrentio.js";
+import { renderQbittorrentIntegrationDetail } from "./settingsIntegrationDetailQbittorrent.js";
 
 export function createSettingsScreenMethods08() {
   return {
@@ -12,13 +14,17 @@ export function createSettingsScreenMethods08() {
           debrid: "integration:hub:debrid",
           tmdb: "integration:hub:tmdb",
           mdblist: "integration:hub:mdblist",
-          animeskip: "integration:hub:animeskip"
+          animeskip: "integration:hub:animeskip",
+          torrentio: "integration:hub:torrentio",
+          qbittorrent: "integration:hub:qbittorrent"
         };
         this.contentFocusKey = focusByIntegration[key] || "integration:hub:tmdb";
       });
       if (key === "debrid") return renderDebridIntegrationDetail.call(this, model);
       if (key === "tmdb") return renderTmdbIntegrationDetail.call(this, model);
       if (key === "mdblist") return renderMdblistIntegrationDetail.call(this, model);
+      if (key === "torrentio") return renderTorrentioIntegrationDetail.call(this, model);
+      if (key === "qbittorrent") return renderQbittorrentIntegrationDetail.call(this, model);
       return renderAnimeskipIntegrationDetail.call(this, model);
     }
   };

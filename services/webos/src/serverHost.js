@@ -5,8 +5,9 @@ var path = require("path");
 var Module = require("module");
 var createImageProxyHandler = require("./imageProxy").createImageProxyHandler;
 var createSupabaseProxyHandler = require("./supabaseProxy").createSupabaseProxyHandler;
+var createQbittorrentProxyHandler = require("./qbittorrentProxy").createQbittorrentProxyHandler;
 
-var SERVICE_ID = "space.nuvio.webos.service";
+var SERVICE_ID = "space.toruvio.webos.service";
 var PORT_CANDIDATES = require("./constants").PORT_CANDIDATES;
 var REQUEST_TIMEOUT_MS = 5000;
 
@@ -169,6 +170,7 @@ function installImageProxyHttpHook() {
   var originalCreateServer = http.createServer;
   var imageProxyHandler = createImageProxyHandler();
   var supabaseProxyHandler = createSupabaseProxyHandler();
+  var qbittorrentProxyHandler = createQbittorrentProxyHandler();
 
   function wrapRequestListener(listener) {
     if (typeof listener !== "function" || listener.__nuvioImageProxyWrapped) {
@@ -187,6 +189,9 @@ function installImageProxyHttpHook() {
       }
       if (audioTranscode.handle(req, res)) return;
       if (supabaseProxyHandler(req, res)) {
+        return;
+      }
+      if (qbittorrentProxyHandler(req, res)) {
         return;
       }
       if (imageProxyHandler(req, res)) {

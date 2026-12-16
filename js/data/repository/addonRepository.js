@@ -3,6 +3,7 @@ import { safeApiCall } from "../../core/network/safeApiCall.js";
 import { LocalStore } from "../../core/storage/localStore.js";
 import { ProfileManager } from "../../core/profile/profileManager.js";
 import { AddonApi } from "../remote/api/addonApi.js";
+import { TorrentioSettingsStore } from "../local/torrentioSettingsStore.js";
 
 const ADDON_URLS_KEY = "installedAddonUrls";
 const ADDON_DISPLAY_NAMES_KEY = "installedAddonDisplayNames";
@@ -609,6 +610,42 @@ class AddonRepository {
     this.installedAddonsPromiseKey = "";
   }
 
+  buildTorrentioAddon() {
+    const settings = TorrentioSettingsStore.get();
+    if (!settings?.enabled) {
+      return null;
+    }
+    const configSuffix = settings.config ? `/${settings.config}` : "";
+    const baseUrl = this.canonicalizeUrl(`${settings.baseUrl}${configSuffix}`);
+    const types = ["movie", "series"];
+    return {
+      id: "toruvio.torrentio",
+      name: "Torrentio",
+      displayName: "Torrentio",
+      version: "",
+      description: null,
+      logo: null,
+      baseUrl,
+      types: [...types],
+      rawTypes: [...types],
+      idPrefixes: ["tt"],
+      catalogs: [],
+      resources: [
+        {
+          name: "stream",
+          types: [...types],
+          idPrefixes: ["tt"]
+        }
+      ],
+      builtin: true
+    };
+  }
+
+  appendSyntheticAddons(addons = []) {
+    const torrentio = this.buildTorrentioAddon();
+    return torrentio ? [...(addons || []), torrentio] : [...(addons || [])];
+  }
+
   getCachedInstalledAddons(urls = null, options = {}) {
     const includeDisabled = Boolean(options?.includeDisabled);
     const normalizedUrls = Array.isArray(urls) ? urls : this.getInstalledAddonUrls();
@@ -619,7 +656,7 @@ class AddonRepository {
     const addons = selectedUrls
       .map((url) => this.manifestCache.get(this.canonicalizeUrl(url)))
       .filter(Boolean);
-    return this.applyDisplayNames(addons);
+    return this.applyDisplayNames(this.appendSyntheticAddons(addons));
   }
 
   async refreshInstalledAddons(options = {}) {
@@ -689,12 +726,14 @@ class AddonRepository {
     const urls = includeDisabled
       ? allUrls
       : allUrls.filter((url) => this.isAddonEnabled(url, enabledStates));
+    const torrentioSignature = TorrentioSettingsStore.getSignature();
     const cacheKey = JSON.stringify({
       profileId: this.getActiveStorageProfileId(),
       urls,
       displayNames: this.getAddonDisplayNameOverrides(),
       enabledStates,
-      includeDisabled
+      includeDisabled,
+      torrentio: torrentioSignature
     });
     const force = Boolean(options?.force);
     const cacheOnly = Boolean(options?.cacheOnly);
@@ -759,7 +798,7 @@ class AddonRepository {
         result.status === "success" ? result.data : this.placeholderAddon(urls[index])
       );
 
-      const displayAddons = this.applyDisplayNames(addons);
+      const displayAddons = this.applyDisplayNames(this.appendSyntheticAddons(addons));
       if (
         JSON.stringify({
           profileId: this.getActiveStorageProfileId(),
@@ -768,7 +807,8 @@ class AddonRepository {
             : this.getInstalledAddonUrls().filter((url) => this.isAddonEnabled(url)),
           displayNames: this.getAddonDisplayNameOverrides(),
           enabledStates: this.getAddonEnabledStates(),
-          includeDisabled
+          includeDisabled,
+          torrentio: TorrentioSettingsStore.getSignature()
         }) === cacheKey
       ) {
         this.installedAddonsCache = displayAddons;

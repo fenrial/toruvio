@@ -56,6 +56,7 @@ export function createStreamScreenMethods04() {
 
       if (!preserveExistingResults) {
         this.sourceChips = [];
+        void this.refreshQbittorrentStreams?.();
       }
       if (!this.hasRenderedStreamRouteShell) {
         this.requestRender();

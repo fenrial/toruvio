@@ -83,6 +83,7 @@ export function createMetaDetailsScreenMethods06() {
         return {
           ...meta,
           name: settings.useBasicInfo ? enrichment.localizedTitle || meta.name : meta.name,
+          originalTitle: enrichment.originalTitle || meta.originalTitle || meta.original_title || meta.originalName || null,
           description: settings.useBasicInfo ? enrichment.description || meta.description : meta.description,
           background: settings.useArtwork ? enrichment.backdrop || meta.background : meta.background,
           poster: settings.useArtwork ? enrichment.poster || meta.poster : meta.poster,

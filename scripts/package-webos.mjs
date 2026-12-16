@@ -15,16 +15,17 @@ const distDir = path.join(rootDir, "dist");
 const cacheDir = path.join(rootDir, ".cache");
 const stagingDir = path.join(cacheDir, "webos-package");
 const appStageDir = path.join(stagingDir, "app");
-const serviceStageDir = path.join(stagingDir, "space.nuvio.webos.service");
-const pluginServiceStageDir = path.join(stagingDir, "space.nuvio.webos.plugin.service");
+const appId = "space.toruvio.webos";
+const serviceStageDir = path.join(stagingDir, "space.toruvio.webos.service");
+const pluginServiceStageDir = path.join(stagingDir, "space.toruvio.webos.plugin.service");
 
-const appName = "Nuvio TV";
+const appName = "Toruvio";
 // LG recommends uploading two packages: 1920x1080 for UHD models and 1280x720
 // for Full HD models, whose graphics canvas stops at 1280x720.
 const DEFAULT_RESOLUTION = "1920x1080";
 const SUPPORTED_RESOLUTIONS = new Set([DEFAULT_RESOLUTION, "1280x720"]);
-const webOsServiceId = "space.nuvio.webos.service";
-const webOsPluginServiceId = "space.nuvio.webos.plugin.service";
+const webOsServiceId = "space.toruvio.webos.service";
+const webOsPluginServiceId = "space.toruvio.webos.plugin.service";
 const webOsServiceSourceDir = path.join(rootDir, "services", "webos");
 const webOsPluginServiceSourceDir = path.join(rootDir, "services", "webos", "plugin");
 const webOsRuntimeScriptPath = "assets/libs/webOSTV.js";
@@ -349,7 +350,7 @@ async function packageWebOs(resolution) {
     await rm(outputDir, { recursive: true, force: true });
     await mkdir(outputDir, { recursive: true });
   }
-  const packagedIpk = path.join(outputDir, `space.nuvio.webos_${version}_all.ipk`);
+  const packagedIpk = path.join(outputDir, `${appId}_${version}_all.ipk`);
   try {
     await runWebOsToolsBinary("ares-package", [
       appStageDir,
@@ -371,7 +372,7 @@ async function packageWebOs(resolution) {
   if (outputDir === rootDir) {
     return;
   }
-  const resolutionIpk = path.join(rootDir, `space.nuvio.webos_${version}_${resolution}_all.ipk`);
+  const resolutionIpk = path.join(rootDir, `${appId}_${version}_${resolution}_all.ipk`);
   await rename(packagedIpk, resolutionIpk);
   console.log(`webOS ${resolution} package: ${resolutionIpk}`);
 }

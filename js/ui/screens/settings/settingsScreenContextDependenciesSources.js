@@ -70,6 +70,20 @@ export { MdbListSettingsStore } from "../../../data/local/mdbListSettingsStore.j
 export { AnimeSkipSettingsStore } from "../../../data/local/animeSkipSettingsStore.js";
 
 export {
+  QbittorrentSettingsStore,
+  QBITTORRENT_SETTINGS_DEFAULTS,
+  isQbittorrentConfigured
+} from "../../../data/local/qbittorrentSettingsStore.js";
+
+export {
+  TorrentioSettingsStore,
+  TORRENTIO_DEFAULT_BASE_URL,
+  TORRENTIO_SETTINGS_DEFAULTS
+} from "../../../data/local/torrentioSettingsStore.js";
+
+export { testQbittorrentConnection } from "../../../core/qbittorrent/qbittorrentClient.js";
+
+export {
   DEBRID_SETTINGS_DEFAULTS,
   DEBRID_SORT_PROFILES,
   DEBRID_STREAM_AUDIO_CHANNELS,

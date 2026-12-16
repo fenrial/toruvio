@@ -254,6 +254,8 @@ export function createPlayerScreenMethods09() {
             clientResolve: stream.clientResolve || stream.raw?.clientResolve || null,
             debridCacheStatus: stream.debridCacheStatus || null,
             subtitles: Array.isArray(stream.subtitles) ? stream.subtitles : [],
+            season: stream.season == null ? null : Number(stream.season),
+            episode: stream.episode == null ? null : Number(stream.episode),
             raw: stream
           };
           return canResolveMediaServerStream(entry) ||

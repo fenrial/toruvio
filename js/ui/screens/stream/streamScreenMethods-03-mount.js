@@ -34,6 +34,8 @@ export function createStreamScreenMethods03() {
       this.streamLastNavigationRepeatAt = 0;
       this.loadToken = (this.loadToken || 0) + 1;
       const token = this.loadToken;
+      this.qbittorrentLoadToken = Number(this.qbittorrentLoadToken || 0) + 1;
+      this.qbittorrentStreams = [];
       this.focusState = { zone: "filter", index: 1 };
       this.streamUserMovedFocus = false;
       this.streamInitialResultFocusAssigned = false;
@@ -156,6 +158,7 @@ export function createStreamScreenMethods03() {
         if (!this.streamSearchCompleted) {
           void this.loadStreams({ preserveResults: true, forceRefresh: false });
         }
+        void this.refreshQbittorrentStreams?.();
         return;
       }
 

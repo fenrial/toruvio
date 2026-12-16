@@ -130,6 +130,7 @@ export function createTmdbMetadataServiceMethods01() {
 
       return {
         localizedTitle: localizedTitle || null,
+        originalTitle: originalTitle || null,
         description: data.overview || null,
         backdrop: toImageUrl(data.backdrop_path, "backdrop"),
         poster: toImageUrl(data.poster_path, "poster"),

@@ -100,6 +100,7 @@ export function createMetaDetailsScreenMethods27() {
       this.seasonHoldMenu = null;
       this.heroPlayMenu = null;
       this.libraryListMenu = null;
+      this.cleanupDownloadedTorrentAction?.();
       if (this.episodeVirtualSyncRaf) {
         cancelAnimationFrame(this.episodeVirtualSyncRaf);
         this.episodeVirtualSyncRaf = null;

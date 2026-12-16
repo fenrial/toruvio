@@ -1,65 +1,79 @@
-<div align="center">
+# Toruvio
 
-  <img src="assets/brand/app_logo_wordmark.png" alt="Nuvio" width="300" />
+Toruvio is a GPLv3 fork of [Nuvio TV](https://github.com/NuvioMedia/NuvioTVSmart) for **LG webOS 6+** televisions. It adds built-in torrent search through [Torrentio](https://torrentio.strem.fun), a **Downloads** screen, and the ability to send a torrent stream straight to a local **qBittorrent** server by holding **OK** on the stream.
 
-  <p>
-    A free, open-source media app for your phone, your desktop, and the TV you already own.
-    <br />
-    Bring your own sources. Nuvio turns them into a library with artwork, ratings, subtitles, and your place saved on every screen.
-  </p>
+- App id: `space.toruvio.webos`
+- Companion service id: `space.toruvio.webos.service`
+- Target platform: LG webOS 6 and newer only
 
-[Website](https://nuvio.tv) · [GitHub releases](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) · [Support Nuvio](https://nuvio.tv/support)
+## Features
 
-</div>
+- **Torrentio streams** — Torrentio is added as a built-in stream source for movies and series. The base URL, configuration path (for example `sort=seeders|qualityfilter=480p`) and a result limit can be configured in Settings → Integrations → Torrentio.
+- **qBittorrent downloads** — Configure the qBittorrent Web UI address, credentials, category, save path and options in Settings → Integrations → qBittorrent. When qBittorrent is enabled and configured, holding **OK** (about 0.7 s) on a torrent stream opens a dialog with **Play** and **Download in qBittorrent**. Sending a download also adds the title to the profile library so it is easy to find again.
+- **Downloads screen** — A dedicated Downloads entry in the sidebar lists torrents from qBittorrent with progress, speeds and ETA. Torrents can be paused, resumed or deleted (with confirmation). By default it shows the configured category; enable *Show all transfers* to see every torrent in qBittorrent.
+- **Automatic series organization** — After a series or anime torrent downloaded through Toruvio completes, it is renamed (via the qBittorrent API) into `Series name/Season N/SxxEyy.mkv` inside the qBittorrent save path, including sidecar subtitles. This can be turned off with *Organize series downloads* in Settings → Integrations → qBittorrent.
+- **qBittorrent source tab** — When qBittorrent is configured and a completed torrent matches the current title, the source picker shows a **qBittorrent** tab next to Torrentio. It lists the episodes that are already downloaded (one card per episode, with the file name and size). Selecting an episode plays its `infoHash`/`fileIdx` through the existing P2P/EngineFS player; Toruvio never streams files directly from qBittorrent. Matching covers any completed torrent in qBittorrent, including titles added outside Toruvio. The exact file is selected from the torrent's file list, with support for season packs, interleaved subtitles and season-less anime numbering. If P2P is disabled for the active profile, Toruvio asks for consent before starting playback.
 
-## Get Nuvio TV
+## qBittorrent setup
 
-Nuvio TV supports **Samsung Tizen TVs from 2017 onward (Tizen 3+)** and **LG webOS TVs from 2016 onward (webOS 3+)**.
-The startup compatibility baseline is Samsung Tizen 3.0 / Chromium 47 and LG webOS 3.0 / Chromium 38 when the platform reports those versions.
+1. In qBittorrent, enable the **Web UI** (Tools → Options → Web UI) and set a username/password. Do not expose it to the public internet; Toruvio is meant to talk to it on your local network.
+2. In Toruvio, open **Settings → Integrations → qBittorrent**.
+3. Set the **Web UI address**, for example `http://192.168.1.10:8080`, then the username and password. On qBittorrent 5.2+ you can instead generate an API key in qBittorrent (Web UI → API Key) and paste it into the **API key** field; when set, it is sent as a Bearer token and the username/password are ignored.
+4. Optionally adjust the category (default `toruvio`), save path, *Add paused*, *Sequential download*, *Allow self-signed certificates* and *Show all transfers*.
+5. Use **Test connection** to verify sign-in and read the qBittorrent version.
 
-The package ships two application bundles built from the same source: the current bundle for Chromium 56 and newer, and an ES5 bundle for older engines. The boot guard selects the correct one before the app starts, so the package, app id, data and UI are the same on every supported TV. Only the JavaScript engine target changes.
+qBittorrent credentials and settings are stored **only on this TV** (per profile) and are never sent to cloud sync. On webOS the TV app cannot call arbitrary LAN addresses directly, so requests go through the bundled companion service on a loopback-only HTTP proxy (`POST /qbittorrent`):
 
-Platform capabilities are intentionally version-dependent:
+- only `http://` and `https://` targets, only `/api/v2/*` methods (GET/POST);
+- link-local and metadata addresses (`169.254.*`, `fe80::/10`, `metadata.google.internal`, etc.) are blocked;
+- no redirects are followed, requests time out after 15 s, responses are limited to 2 MiB;
+- TLS certificates are verified unless *Allow self-signed certificates* is explicitly enabled.
 
-- **LG webOS 3.x** — the app, direct playback and external subtitles are supported. The companion service (embedded track metadata and torrent/P2P) and plugins are unavailable because the runtime has neither Node 8 nor WebAssembly; trailers are unavailable because Chromium 38 cannot run the trailer embed.
-- **LG webOS 4.x** — the app, direct playback and external subtitles are supported. The companion service (embedded track metadata and torrent/P2P) is unavailable because webOS 4 runs Node 0.12; plugin execution requires webOS 5.
-- **Samsung Tizen 3.x** — the app and direct playback are supported, but torrent/P2P and plugins are unavailable by design.
-- **Samsung Tizen 4.x** — the app and direct playback are supported, but torrent/P2P playback is unavailable by design. Some advanced audio and subtitle features may also be limited.
-- **Samsung Tizen 5.x** — torrent/P2P playback is supported through the bundled local EngineFS service. The packaged PluginService, plugin execution and remote plugin synchronization also run on Tizen 5.x, including the Node 4.4.3 service runtime of Tizen 5.5.
-- **Samsung Tizen 6+** — torrent/P2P and the packaged PluginService are supported. Plugin execution requires the packaged service plus the TV runtime's Worker and WebAssembly support. Tizen 6 and later use the same current Tizen service pipeline.
-- **LG webOS 5.x** — torrent/P2P and the packaged plugin service are supported, with the limited plugin resource quotas used by the older webOS runtime.
-- **LG webOS 6+** — torrent/P2P and the packaged plugin service are supported with the modern plugin resource quotas.
+The client talks to qBittorrent 4.x and 5.x (pause/resume automatically falls back to the 5.x `stop`/`start` endpoints).
 
-On Tizen 5+ and LG webOS, torrent/P2P uses only the bundled local companion service; no external torrent streaming server is configured or required.
+## Torrentio setup
 
-- [Nuvio TV Installer](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) for Windows, macOS, and Linux
-- [Nuvio TV Installer for iPhone and iPad](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) as an unsigned IPA, also available as an [AltStore/SideStore source](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest/download/NuvioTVSmart-Installer-AltStore.json)
-- [Nuvio TV Installer for Android](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) as an APK for phones and tablets
-- [Samsung Tizen WGT](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) for manual installation
-- [LG webOS Homebrew repository](https://raw.githubusercontent.com/NuvioMedia/NuvioTVWebOS/main/webosbrew/apps.json)
-- [LG webOS IPK](https://github.com/NuvioMedia/NuvioTVSmart/releases/latest) for manual installation
+Torrentio works out of the box with `https://torrentio.strem.fun`. Use **Settings → Integrations → Torrentio** to disable it, point it at a compatible mirror, set configuration segments or cap the number of returned results. It is a synthetic built-in add-on (`toruvio.torrentio`); it is not installed as a regular add-on URL and is hidden from the add-on reorder/remote screens.
 
-## Build from source
+## Build
+
+Requires Node.js (see `engines` in `package.json`). For release metadata (TMDB, Trakt, Supabase, etc.) copy `local.example.properties` to `local.properties` and fill in the keys you use; without it the build falls back to the empty example values.
 
 ```bash
-git clone https://github.com/NuvioMedia/NuvioTVSmart.git NuvioTVSmart
-cd NuvioTVSmart
 npm install
+npm test
 npm run build
 ```
 
-Build TV packages with:
+Build and package the webOS IPK:
 
 ```bash
-npm run package:tizen
-npm run package:tizen:store
 npm run package:webos
+npm run package:webos:720   # optional 1280x720 package
 ```
 
-`npm run build` emits the modern `app.bundle.js` and the ES5 `app.bundle.legacy.js`; the boot guard loads the matching bundle at runtime. Both are included in the same WGT/IPK.
+Install/inspect on a TV or emulator with the webOS CLI (`ares`):
 
-`package:tizen` creates the unsigned WGT used by development and the Nuvio TV Installer. The installer signs it locally for the target TV before installation. `package:tizen:store` is a separate Seller Office build: it requires Tizen Studio/Web CLI and a configured security profile, and creates the signed Store package with the local EngineFS service included so Tizen 5+ retains torrent/P2P playback. Tizen 4 still reports P2P as unsupported at runtime. Nuvio TV is built with JavaScript, HTML, CSS, and platform TV APIs. Building requires Node.js and npm; package installation additionally requires the relevant Tizen or webOS tools.
+```bash
+npm run install:webos
+npm run inspect:webos
+```
+
+## Local PC testing
+
+Run the dev server and open `http://127.0.0.1:4173/`:
+
+```bash
+npm run serve
+```
+
+Besides static files, the dev server starts/probes the bundled EngineFS media runtime and exposes loopback-only proxies so the same flows work in a PC browser:
+
+- `/qbittorrent` — same-origin qBittorrent proxy (see above);
+- `/<40-character-info-hash>/...`, `/settings` and `/tracks/...` — EngineFS torrent create/stats/stream/remove endpoints with Range streaming.
+
+Torrent playback in the browser uses P2P (enable it from the consent dialog or Settings → Playback → P2P). Browser tests must be on `127.0.0.1` or `localhost` because these proxies reject non-loopback clients.
 
 ## License
 
-[GNU General Public License v3.0](./LICENSE)
+Toruvio is free software licensed under the [GNU General Public License v3.0](./LICENSE), the same license as the upstream Nuvio TV project it is based on.

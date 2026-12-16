@@ -168,6 +168,12 @@ export function createMetaDetailsScreenMethods21() {
           returnToDetail: true,
           fromDetailRoute: true,
           itemTitle: this.meta?.name || this.params?.fallbackTitle || this.params?.itemId || "Untitled",
+          originalTitle:
+            this.meta?.originalTitle ||
+            this.meta?.original_title ||
+            this.meta?.originalName ||
+            this.meta?.original_name ||
+            null,
           year: releaseYear,
           backdrop: streamBackdrop,
           poster: this.meta?.poster || null,
@@ -218,6 +224,12 @@ export function createMetaDetailsScreenMethods21() {
           returnToDetail: true,
           fromDetailRoute: true,
           itemTitle: this.meta?.name || this.params?.fallbackTitle || this.params?.itemId || "Untitled",
+          originalTitle:
+            this.meta?.originalTitle ||
+            this.meta?.original_title ||
+            this.meta?.originalName ||
+            this.meta?.original_name ||
+            null,
           itemSubtitle: "",
           genres: Array.isArray(this.meta?.genres) ? this.meta.genres.join(" • ") : "",
           year: releaseYear,
