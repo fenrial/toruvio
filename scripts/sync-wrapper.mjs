@@ -185,7 +185,10 @@ async function syncBuild(targetDir) {
   ]);
 
   await cp(path.join(distDir, "app.bundle.js"), path.join(targetDir, "app.bundle.js"));
-  await cp(path.join(distDir, "app.bundle.legacy.js"), path.join(targetDir, "app.bundle.legacy.js"));
+  await cp(
+    path.join(distDir, "app.bundle.legacy.js"),
+    path.join(targetDir, "app.bundle.legacy.js")
+  );
   await cp(path.join(distDir, "core-js.bundle.js"), path.join(targetDir, "core-js.bundle.js"));
   await cp(
     path.join(distDir, "core-js.legacy.bundle.js"),

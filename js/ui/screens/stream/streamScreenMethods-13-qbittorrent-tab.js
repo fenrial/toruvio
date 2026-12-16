@@ -7,10 +7,7 @@ import {
   getQbittorrentTorrentTrackers,
   getQbittorrentTorrents
 } from "../../../core/qbittorrent/qbittorrentClient.js";
-import {
-  extractQbittorrentTrackerUrls,
-  matchQbittorrentCatalogTorrents
-} from "../../../core/qbittorrent/qbittorrentDownloadMatcher.js";
+import { extractQbittorrentTrackerUrls, matchQbittorrentCatalogTorrents } from "../../../core/qbittorrent/qbittorrentDownloadMatcher.js";
 import { buildQbittorrentCatalogStreams } from "../../../core/qbittorrent/qbittorrentStreamCatalog.js";
 import { organizeQbittorrentDownloads } from "../../../core/qbittorrent/qbittorrentOrganizer.js";
 
@@ -48,12 +45,7 @@ export function createStreamScreenMethods13() {
               season: Number(entry?.season),
               episode: Number(entry?.episode)
             }))
-            .filter(
-              (entry) =>
-                Number.isFinite(entry.season) &&
-                Number.isFinite(entry.episode) &&
-                entry.episode > 0
-            )
+            .filter((entry) => Number.isFinite(entry.season) && Number.isFinite(entry.episode) && entry.episode > 0)
         : [];
       if (episodes.length) {
         return episodes;
@@ -78,11 +70,7 @@ export function createStreamScreenMethods13() {
         id: String(this.params?.itemId || ""),
         type: isSeries ? "series" : "movie",
         name: String(this.params?.itemTitle || this.params?.playerTitle || ""),
-        originalTitle:
-          this.params?.originalTitle ||
-          this.params?.originalItemTitle ||
-          this.params?.original_title ||
-          null,
+        originalTitle: this.params?.originalTitle || this.params?.originalItemTitle || this.params?.original_title || null,
         releaseInfo: String(this.params?.year || this.params?.releaseYear || "")
       };
     },
@@ -90,25 +78,15 @@ export function createStreamScreenMethods13() {
     removeQbittorrentStreams() {
       const streamList = Array.isArray(this.streams) ? this.streams : [];
       const chipList = Array.isArray(this.sourceChips) ? this.sourceChips : [];
-      const hadStreams = streamList.some(
-        (stream) => stream?.addonName === QBITTORRENT_SOURCE_NAME
-      );
-      const hadEntries =
-        hadStreams ||
-        (Array.isArray(this.qbittorrentStreams) && this.qbittorrentStreams.length > 0);
+      const hadStreams = streamList.some((stream) => stream?.addonName === QBITTORRENT_SOURCE_NAME);
+      const hadEntries = hadStreams || (Array.isArray(this.qbittorrentStreams) && this.qbittorrentStreams.length > 0);
       this.qbittorrentStreams = [];
       if (hadStreams) {
-        this.streams = streamList.filter(
-          (stream) => stream?.addonName !== QBITTORRENT_SOURCE_NAME
-        );
+        this.streams = streamList.filter((stream) => stream?.addonName !== QBITTORRENT_SOURCE_NAME);
       }
-      const chipIndex = chipList.findIndex(
-        (chip) => chip?.name === QBITTORRENT_SOURCE_NAME
-      );
+      const chipIndex = chipList.findIndex((chip) => chip?.name === QBITTORRENT_SOURCE_NAME);
       if (chipIndex >= 0) {
-        this.sourceChips = this.sourceChips.filter(
-          (chip) => chip?.name !== QBITTORRENT_SOURCE_NAME
-        );
+        this.sourceChips = this.sourceChips.filter((chip) => chip?.name !== QBITTORRENT_SOURCE_NAME);
       }
       if (hadEntries || chipIndex >= 0) {
         this._filteredStreamsCache = null;
@@ -129,11 +107,7 @@ export function createStreamScreenMethods13() {
       this.qbittorrentLoadToken = token;
       const settings = QbittorrentSettingsStore.get();
       const itemId = String(this.params?.itemId || "");
-      if (
-        !itemId ||
-        Router.getCurrent?.() !== "stream" ||
-        !isQbittorrentConfigured(settings)
-      ) {
+      if (!itemId || Router.getCurrent?.() !== "stream" || !isQbittorrentConfigured(settings)) {
         this.removeQbittorrentStreams();
         return [];
       }
@@ -145,9 +119,7 @@ export function createStreamScreenMethods13() {
         return [];
       }
       const stale = () =>
-        token !== this.qbittorrentLoadToken ||
-        Router.getCurrent?.() !== "stream" ||
-        itemId !== String(this.params?.itemId || "");
+        token !== this.qbittorrentLoadToken || Router.getCurrent?.() !== "stream" || itemId !== String(this.params?.itemId || "");
 
       let torrents = [];
       try {
@@ -181,19 +153,15 @@ export function createStreamScreenMethods13() {
         this.removeQbittorrentStreams();
         return [];
       }
-      const details = await mapWithConcurrency(
-        catalog,
-        QBITTORRENT_CATALOG_FETCH_CONCURRENCY,
-        async (entry) => {
-          const [files, trackers] = await Promise.all([
-            getQbittorrentTorrentFiles(settings, entry.hash).catch(() => null),
-            getQbittorrentTorrentTrackers(settings, entry.hash)
-              .then((value) => extractQbittorrentTrackerUrls(value))
-              .catch(() => [])
-          ]);
-          return { ...entry, files, trackers };
-        }
-      );
+      const details = await mapWithConcurrency(catalog, QBITTORRENT_CATALOG_FETCH_CONCURRENCY, async (entry) => {
+        const [files, trackers] = await Promise.all([
+          getQbittorrentTorrentFiles(settings, entry.hash).catch(() => null),
+          getQbittorrentTorrentTrackers(settings, entry.hash)
+            .then((value) => extractQbittorrentTrackerUrls(value))
+            .catch(() => [])
+        ]);
+        return { ...entry, files, trackers };
+      });
       if (stale()) {
         return [];
       }
@@ -215,14 +183,10 @@ export function createStreamScreenMethods13() {
       }
       this.qbittorrentStreams = entries;
       this.streams = [
-        ...(Array.isArray(this.streams) ? this.streams : []).filter(
-          (stream) => stream?.addonName !== QBITTORRENT_SOURCE_NAME
-        ),
+        ...(Array.isArray(this.streams) ? this.streams : []).filter((stream) => stream?.addonName !== QBITTORRENT_SOURCE_NAME),
         ...entries
       ];
-      this.sourceChips = (Array.isArray(this.sourceChips) ? this.sourceChips : []).filter(
-        (chip) => chip?.name !== QBITTORRENT_SOURCE_NAME
-      );
+      this.sourceChips = (Array.isArray(this.sourceChips) ? this.sourceChips : []).filter((chip) => chip?.name !== QBITTORRENT_SOURCE_NAME);
       if (entries.length) {
         this.sourceChips.push({
           name: QBITTORRENT_SOURCE_NAME,
@@ -261,9 +225,7 @@ export function createStreamScreenMethods13() {
         return null;
       }
       const index = list.findIndex(
-        (entry) =>
-          Number(entry?.season) === Number(episode.season) &&
-          Number(entry?.episode) === Number(episode.episode)
+        (entry) => Number(entry?.season) === Number(episode.season) && Number(entry?.episode) === Number(episode.episode)
       );
       return index >= 0 ? list[index + 1] || null : null;
     }

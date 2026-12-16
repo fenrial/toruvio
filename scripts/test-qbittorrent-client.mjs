@@ -161,10 +161,13 @@ test("login maps rejected credentials to auth_failed", async () => {
     }
     return defaultResponder(payload);
   };
-  await assert.rejects(() => loginToQbittorrent(SETTINGS), (error) => {
-    assert.equal(error.code, "auth_failed");
-    return true;
-  });
+  await assert.rejects(
+    () => loginToQbittorrent(SETTINGS),
+    (error) => {
+      assert.equal(error.code, "auth_failed");
+      return true;
+    }
+  );
 });
 
 test("API key authentication sends a Bearer key without login or SID", async () => {
@@ -233,10 +236,13 @@ test("torrent file and tracker lookups send the hash and parse arrays", async ()
   assert.deepEqual(fileCall.query, { hash: "abc123" });
   assert.equal(trackerCall.method, "GET");
   assert.deepEqual(trackerCall.query, { hash: "abc123" });
-  await assert.rejects(() => getQbittorrentTorrentFiles(SETTINGS, ""), (error) => {
-    assert.equal(error.code, "invalid_hash");
-    return true;
-  });
+  await assert.rejects(
+    () => getQbittorrentTorrentFiles(SETTINGS, ""),
+    (error) => {
+      assert.equal(error.code, "invalid_hash");
+      return true;
+    }
+  );
 });
 
 test("addMagnetToQbittorrent sends multipart fields including paused and stopped", async () => {
@@ -254,10 +260,13 @@ test("addMagnetToQbittorrent sends multipart fields including paused and stopped
 });
 
 test("addMagnetToQbittorrent rejects invalid magnets before any network call", async () => {
-  await assert.rejects(() => addMagnetToQbittorrent(SETTINGS, "https://example.com"), (error) => {
-    assert.equal(error.code, "invalid_magnet");
-    return true;
-  });
+  await assert.rejects(
+    () => addMagnetToQbittorrent(SETTINGS, "https://example.com"),
+    (error) => {
+      assert.equal(error.code, "invalid_magnet");
+      return true;
+    }
+  );
   assert.equal(proxyRequests.length, 0);
 });
 
@@ -268,10 +277,13 @@ test("addMagnetToQbittorrent maps a Fails response to add_failed", async () => {
     }
     return defaultResponder(payload);
   };
-  await assert.rejects(() => addMagnetToQbittorrent(SETTINGS, MAGNET), (error) => {
-    assert.equal(error.code, "add_failed");
-    return true;
-  });
+  await assert.rejects(
+    () => addMagnetToQbittorrent(SETTINGS, MAGNET),
+    (error) => {
+      assert.equal(error.code, "add_failed");
+      return true;
+    }
+  );
 });
 
 test("a 403 on an authenticated request triggers a fresh login and retry", async () => {
@@ -285,7 +297,9 @@ test("a 403 on an authenticated request triggers a fresh login and retry", async
       return { status: 200, body: JSON.stringify([{ hash: "abc", name: "Retried" }]) };
     }
     if (payload.path === "/api/v2/auth/login") {
-      const loginCount = proxyRequests.filter((entry) => entry.path === "/api/v2/auth/login").length;
+      const loginCount = proxyRequests.filter(
+        (entry) => entry.path === "/api/v2/auth/login"
+      ).length;
       return { status: 200, body: "Ok.", sid: `sid-${loginCount}` };
     }
     return defaultResponder(payload);
@@ -369,8 +383,5 @@ test("session is scoped to the base URL and username", async () => {
 
   const otherSettings = { ...SETTINGS, username: "other" };
   await getQbittorrentTorrents(otherSettings);
-  assert.equal(
-    proxyRequests.filter((entry) => entry.path === "/api/v2/auth/login").length,
-    2
-  );
+  assert.equal(proxyRequests.filter((entry) => entry.path === "/api/v2/auth/login").length, 2);
 });

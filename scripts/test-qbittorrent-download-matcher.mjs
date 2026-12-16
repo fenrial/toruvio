@@ -180,10 +180,12 @@ test("selects the largest movie video and skips samples, subtitles and unfinishe
     { index: 3, name: "Movie.2024.srt", size: 10_000, progress: 1 },
     { index: 4, name: "Extras.mkv", size: 5_000_000_000, progress: 0.1 }
   ];
-  assert.deepEqual(
-    selectQbittorrentVideoFile(files, { isSeries: false }),
-    { raw: files[1], index: 1, name: files[1].name, size: files[1].size }
-  );
+  assert.deepEqual(selectQbittorrentVideoFile(files, { isSeries: false }), {
+    raw: files[1],
+    index: 1,
+    name: files[1].name,
+    size: files[1].size
+  });
 });
 
 test("selects the matching episode file inside a season pack", () => {
@@ -211,8 +213,13 @@ test("selects the matching episode file inside a season pack", () => {
 });
 
 test("uses the only video file for a single-file episode torrent", () => {
-  const files = [{ index: 0, name: "Severance.S02E03.1080p.WEB-DL.mkv", size: 2_000_000_000, progress: 1 }];
-  assert.equal(selectQbittorrentVideoFile(files, { isSeries: true, season: 2, episode: 3 })?.index, 0);
+  const files = [
+    { index: 0, name: "Severance.S02E03.1080p.WEB-DL.mkv", size: 2_000_000_000, progress: 1 }
+  ];
+  assert.equal(
+    selectQbittorrentVideoFile(files, { isSeries: true, season: 2, episode: 3 })?.index,
+    0
+  );
 });
 
 test("extracts only usable qBittorrent tracker URLs", () => {
@@ -273,7 +280,11 @@ test("parses season-less anime file names without losing episodes to folder seas
 
 test("matches absolute anime episode releases and whole-series packs", () => {
   const episodes = [
-    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((episode) => ({ id: `s1e${episode}`, season: 1, episode })),
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((episode) => ({
+      id: `s1e${episode}`,
+      season: 1,
+      episode
+    })),
     ...[1, 2, 3, 4, 5].map((episode) => ({ id: `s2e${episode}`, season: 2, episode }))
   ];
   const base = {
@@ -393,10 +404,7 @@ test("treats a multi-season range pack as covering every season", () => {
     { id: "s1e1", season: 1, episode: 1 },
     { id: "s2e4", season: 2, episode: 4 }
   ];
-  for (const name of [
-    "Demo.Show.Season.1-3.1080p.WEB-DL",
-    "Demo.Show.S01-S03.1080p.WEB-DL"
-  ]) {
+  for (const name of ["Demo.Show.Season.1-3.1080p.WEB-DL", "Demo.Show.S01-S03.1080p.WEB-DL"]) {
     const match = matchQbittorrentDownload({
       meta: { name: "Demo Show", releaseInfo: "2020" },
       params: { itemId: "tt1", itemType: "series" },
@@ -432,7 +440,11 @@ test("catalog matching returns every completed torrent for the title", () => {
     torrents: [
       torrent({ hash: HASH, name: "Demo.Show.S02.1080p.WEB-DL" }),
       torrent({ hash: OTHER_HASH, name: "Unrelated.Show.S02.1080p.WEB-DL" }),
-      torrent({ hash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", name: "Demo.Show.S02.720p", progress: 0.4 })
+      torrent({
+        hash: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        name: "Demo.Show.S02.720p",
+        progress: 0.4
+      })
     ],
     isSeries: true
   });
@@ -443,10 +455,7 @@ test("catalog matching returns every completed torrent for the title", () => {
   const movieCatalog = matchQbittorrentCatalogTorrents({
     meta: { name: "The Matrix", releaseInfo: "1999" },
     params: { itemId: "tt0133093", itemType: "movie" },
-    torrents: [
-      torrent(),
-      torrent({ hash: OTHER_HASH, name: "The.Matrix.S01E02.1080p.WEB-DL" })
-    ],
+    torrents: [torrent(), torrent({ hash: OTHER_HASH, name: "The.Matrix.S01E02.1080p.WEB-DL" })],
     isSeries: false
   });
   assert.equal(movieCatalog.length, 1);

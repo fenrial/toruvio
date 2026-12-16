@@ -106,11 +106,7 @@ test("maps season-less anime pack files by the stored episode list", () => {
       fileIdx: 0,
       episodes
     },
-    files: [
-      video(0, "JJK - 25.mkv"),
-      video(1, "JJK - 26.mkv"),
-      video(2, "JJK - 27.mkv")
-    ]
+    files: [video(0, "JJK - 25.mkv"), video(1, "JJK - 26.mkv"), video(2, "JJK - 27.mkv")]
   });
   assert.deepEqual(
     plan.map((entry) => entry.newPath),

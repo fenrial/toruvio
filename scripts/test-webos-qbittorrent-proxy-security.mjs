@@ -10,8 +10,13 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const http = require("http");
 const https = require("https");
 
-const { QBITTORRENT_PROXY_PATH, createQbittorrentProxyHandler, validateQbittorrentTarget, isLinkLocalHostname, extractSid } =
-  require(path.join(rootDir, "services", "webos", "src", "qbittorrentProxy.js"));
+const {
+  QBITTORRENT_PROXY_PATH,
+  createQbittorrentProxyHandler,
+  validateQbittorrentTarget,
+  isLinkLocalHostname,
+  extractSid
+} = require(path.join(rootDir, "services", "webos", "src", "qbittorrentProxy.js"));
 const handler = createQbittorrentProxyHandler();
 
 const originalHttpRequest = http.request;
@@ -111,7 +116,10 @@ test("qbittorrent target validation blocks link-local, metadata and non-/api/v2 
   assert.equal(blocked.statusCode, 403);
 
   assert.equal(
-    validateQbittorrentTarget({ baseUrl: "http://user:pass@192.168.1.10:8080", path: "/api/v2/app/version" }).ok,
+    validateQbittorrentTarget({
+      baseUrl: "http://user:pass@192.168.1.10:8080",
+      path: "/api/v2/app/version"
+    }).ok,
     false
   );
   assert.equal(
@@ -119,11 +127,15 @@ test("qbittorrent target validation blocks link-local, metadata and non-/api/v2 
     false
   );
   assert.equal(
-    validateQbittorrentTarget({ baseUrl: "http://192.168.1.10:8080", path: "/api/v2/../secret" }).ok,
+    validateQbittorrentTarget({ baseUrl: "http://192.168.1.10:8080", path: "/api/v2/../secret" })
+      .ok,
     false
   );
   assert.equal(
-    validateQbittorrentTarget({ baseUrl: "http://192.168.1.10:8080", path: "/api/v2/%2e%2e/secret" }).ok,
+    validateQbittorrentTarget({
+      baseUrl: "http://192.168.1.10:8080",
+      path: "/api/v2/%2e%2e/secret"
+    }).ok,
     false
   );
   assert.equal(
@@ -131,7 +143,11 @@ test("qbittorrent target validation blocks link-local, metadata and non-/api/v2 
     false
   );
   assert.equal(
-    validateQbittorrentTarget({ baseUrl: "http://192.168.1.10:8080", path: "/api/v2/app/version", method: "DELETE" }).ok,
+    validateQbittorrentTarget({
+      baseUrl: "http://192.168.1.10:8080",
+      path: "/api/v2/app/version",
+      method: "DELETE"
+    }).ok,
     false
   );
 
@@ -234,7 +250,10 @@ test("proxy wraps upstream responses and forwards session cookies and headers", 
   assert.equal(upstream.path, "/qb/api/v2/torrents/add?filter=all");
   assert.equal(upstream.headers.Cookie, "SID=oldSid");
   assert.equal(upstream.headers["Content-Type"], "application/x-www-form-urlencoded");
-  assert.equal(Number(upstream.headers["Content-Length"]), Buffer.byteLength("urls=magnet%3A%3Fxt%3Durn%3Abtih%3Aabc"));
+  assert.equal(
+    Number(upstream.headers["Content-Length"]),
+    Buffer.byteLength("urls=magnet%3A%3Fxt%3Durn%3Abtih%3Aabc")
+  );
 });
 
 test("proxy preserves multipart boundary case and rejects header injection", async () => {
@@ -308,12 +327,16 @@ test("proxy enforces TLS verification unless self-signed certificates are explic
 });
 
 test("proxy rejects disallowed payloads, methods and paths on the HTTP surface", async () => {
-  const blockedTarget = await invokeProxy({ baseUrl: "http://169.254.169.254", path: "/api/v2/app/version" })
-    .responsePromise;
+  const blockedTarget = await invokeProxy({
+    baseUrl: "http://169.254.169.254",
+    path: "/api/v2/app/version"
+  }).responsePromise;
   assert.equal(blockedTarget.statusCode, 403);
 
-  const blockedPath = await invokeProxy({ baseUrl: "http://192.168.1.10:8080", path: "/api/v2/../secret" })
-    .responsePromise;
+  const blockedPath = await invokeProxy({
+    baseUrl: "http://192.168.1.10:8080",
+    path: "/api/v2/../secret"
+  }).responsePromise;
   assert.equal(blockedPath.statusCode, 400);
   assert.equal(upstreamCalls.length, 0);
 
@@ -330,7 +353,8 @@ test("proxy rejects disallowed payloads, methods and paths on the HTTP surface",
   const otherRoute = invokeProxy(null, { url: "/not-qbittorrent", sendBody: false });
   assert.equal(otherRoute.handled, false);
 
-  const oversizedRequest = await invokeProxy(null, { rawBody: JSON.stringify({ pad: "x".repeat(600 * 1024) }) })
-    .responsePromise;
+  const oversizedRequest = await invokeProxy(null, {
+    rawBody: JSON.stringify({ pad: "x".repeat(600 * 1024) })
+  }).responsePromise;
   assert.equal(oversizedRequest.statusCode, 400);
 });

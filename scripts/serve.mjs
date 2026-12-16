@@ -47,7 +47,9 @@ function getContentType(filePath) {
 }
 
 function isLoopbackAddress(address) {
-  let value = String(address || "").trim().toLowerCase();
+  let value = String(address || "")
+    .trim()
+    .toLowerCase();
   if (!value) {
     return false;
   }

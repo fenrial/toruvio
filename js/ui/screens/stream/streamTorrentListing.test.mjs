@@ -152,8 +152,10 @@ test("enabling P2P from the consent dialog persists the setting and continues pl
 
 const { createStreamScreenMethods13 } = await import("./streamScreenMethods-13-qbittorrent-tab.js");
 const { createStreamScreenMethods12 } = await import("./streamScreenMethods-12-qbittorrent.js");
-const { buildLibraryItemFromStreamParams } = await import("./streamScreenHelpers-04-library-item.js");
-const { savedLibraryRepository } = await import("../../../data/repository/savedLibraryRepository.js");
+const { buildLibraryItemFromStreamParams } =
+  await import("./streamScreenHelpers-04-library-item.js");
+const { savedLibraryRepository } =
+  await import("../../../data/repository/savedLibraryRepository.js");
 
 test("downloaded torrent items are added to the local library once", async () => {
   const params = {
@@ -191,10 +193,7 @@ test("downloaded torrent items are added to the local library once", async () =>
 
   assert.equal(await ctx.addDownloadedStreamToLibrary(), true);
   const afterSecond = await savedLibraryRepository.getAll(1000);
-  assert.equal(
-    afterSecond.filter((item) => item.contentId === "tt1234567").length,
-    1
-  );
+  assert.equal(afterSecond.filter((item) => item.contentId === "tt1234567").length, 1);
 });
 
 test("qBittorrent cards carry the episode metadata used by playback", () => {
@@ -211,7 +210,10 @@ test("qBittorrent cards carry the episode metadata used by playback", () => {
     ),
     { season: 2, episode: 5, videoId: "s2e5", title: "Episode title" }
   );
-  assert.equal(methods.getSelectedPlaybackEpisode.call({}, { playbackSeason: null, playbackEpisode: null }), null);
+  assert.equal(
+    methods.getSelectedPlaybackEpisode.call({}, { playbackSeason: null, playbackEpisode: null }),
+    null
+  );
 
   const next = methods.getNextEpisodeForPlayback.call(
     {

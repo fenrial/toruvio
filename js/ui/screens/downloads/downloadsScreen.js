@@ -62,9 +62,15 @@ function escapeHtml(value) {
 function errorMessageKey(code) {
   switch (String(code || "")) {
     case "not_configured":
-      return ["downloads_error_not_configured", "Configure qBittorrent in Settings → Integrations."];
+      return [
+        "downloads_error_not_configured",
+        "Configure qBittorrent in Settings → Integrations."
+      ];
     case "auth_failed":
-      return ["downloads_error_auth", "qBittorrent login failed. Check your username and password."];
+      return [
+        "downloads_error_auth",
+        "qBittorrent login failed. Check your username and password."
+      ];
     case "proxy_unavailable":
       return ["downloads_error_unavailable", "qBittorrent is unavailable on this device."];
     case "timeout":
@@ -72,7 +78,10 @@ function errorMessageKey(code) {
     case "proxy_unreachable":
     case "proxy_error":
     case "request_failed":
-      return ["downloads_error_unreachable", "Could not reach qBittorrent. Check the connection settings."];
+      return [
+        "downloads_error_unreachable",
+        "Could not reach qBittorrent. Check the connection settings."
+      ];
     default:
       return ["downloads_error_generic", "Could not load downloads."];
   }
@@ -129,7 +138,12 @@ export const DownloadsScreen = {
 
     getSidebarProfileState()
       .then((profile) => {
-        if (profile && !this.destroyed && mountToken === this.mountToken && Router.getCurrent() === "downloads") {
+        if (
+          profile &&
+          !this.destroyed &&
+          mountToken === this.mountToken &&
+          Router.getCurrent() === "downloads"
+        ) {
           this.sidebarProfile = profile;
           this.render();
         }
@@ -189,7 +203,9 @@ export const DownloadsScreen = {
       setLegacySidebarExpanded(this.container, sidebar);
     }
     if (!sidebar) {
-      scrollFocusedIntoContainer(this.container.querySelector(".downloads-main"), target, { pad: 32 });
+      scrollFocusedIntoContainer(this.container.querySelector(".downloads-main"), target, {
+        pad: 32
+      });
     }
   },
 
@@ -232,7 +248,8 @@ export const DownloadsScreen = {
     }
     const nodes = Array.from(this.container?.querySelectorAll(".downloads-main .focusable") || []);
     const wanted = String(preferredId || this.lastContentFocusId || "");
-    const target = (wanted && nodes.find((node) => nodeFocusId(node) === wanted)) || nodes[0] || null;
+    const target =
+      (wanted && nodes.find((node) => nodeFocusId(node) === wanted)) || nodes[0] || null;
     if (!target) {
       return false;
     }
@@ -296,7 +313,11 @@ export const DownloadsScreen = {
   describeError(error) {
     const [key, fallback] = errorMessageKey(error?.code);
     if (error?.code === "request_failed" && Number(error?.status || 0) === 403) {
-      return t("downloads_error_auth", {}, "qBittorrent login failed. Check your username and password.");
+      return t(
+        "downloads_error_auth",
+        {},
+        "qBittorrent login failed. Check your username and password."
+      );
     }
     return t(key, {}, fallback);
   },
@@ -384,7 +405,9 @@ export const DownloadsScreen = {
 
   renderTorrentRow(torrent) {
     const hash = String(torrent?.hash || "");
-    const name = String(torrent?.name || hash || t("downloads_unknown_torrent", {}, "Unknown torrent"));
+    const name = String(
+      torrent?.name || hash || t("downloads_unknown_torrent", {}, "Unknown torrent")
+    );
     const state = String(torrent?.state || "");
     const stateInfo = getTorrentStateLabel(state);
     const stateLabel = t(stateInfo.key, {}, stateInfo.fallback);
@@ -719,7 +742,10 @@ export const DownloadsScreen = {
       await deleteQbittorrentTorrent(settings, hash, true);
       this.error = "";
       this.errorCode = "";
-      if (this.lastContentFocusId === `${hash}:delete` || this.lastContentFocusId === `${hash}:togglePause`) {
+      if (
+        this.lastContentFocusId === `${hash}:delete` ||
+        this.lastContentFocusId === `${hash}:togglePause`
+      ) {
         this.lastContentFocusId = "";
       }
       this.showStatus(t("downloads_toast_deleted", {}, "Torrent deleted"));
@@ -773,7 +799,9 @@ export const DownloadsScreen = {
     if (isRootSidebarNode(focused)) {
       if (code === 38 || code === 40) {
         event?.preventDefault?.();
-        const nodes = getRootSidebarNodes(this.container, this.layoutPrefs).filter((node) => node.isConnected);
+        const nodes = getRootSidebarNodes(this.container, this.layoutPrefs).filter(
+          (node) => node.isConnected
+        );
         const index = nodes.indexOf(focused);
         const next = nodes[Math.max(0, Math.min(nodes.length - 1, index + (code === 38 ? -1 : 1)))];
         if (next && next !== focused) {

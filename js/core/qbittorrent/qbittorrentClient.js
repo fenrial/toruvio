@@ -141,11 +141,7 @@ async function requestWithAuth(settings, options = {}) {
     await loginToQbittorrent(settings);
     response = await rawRequest(settings, options);
     if (response.status === 403) {
-      throw createQbittorrentError(
-        "qBittorrent rejected the session",
-        "auth_failed",
-        403
-      );
+      throw createQbittorrentError("qBittorrent rejected the session", "auth_failed", 403);
     }
   }
   return response;
@@ -163,7 +159,11 @@ function parseJsonBody(response, fallback) {
   try {
     return JSON.parse(text);
   } catch (_) {
-    throw createQbittorrentError("Unexpected qBittorrent response", "invalid_response", response.status);
+    throw createQbittorrentError(
+      "Unexpected qBittorrent response",
+      "invalid_response",
+      response.status
+    );
   }
 }
 
@@ -267,7 +267,12 @@ export async function getQbittorrentTorrentFiles(settings = {}, hash = "") {
   return Array.isArray(files) ? files : [];
 }
 
-export async function renameQbittorrentTorrentFile(settings = {}, hash = "", oldPath = "", newPath = "") {
+export async function renameQbittorrentTorrentFile(
+  settings = {},
+  hash = "",
+  oldPath = "",
+  newPath = ""
+) {
   const normalizedHash = String(hash || "").trim();
   if (!normalizedHash) {
     throw createQbittorrentError("Missing qBittorrent torrent hash", "invalid_hash");

@@ -10,8 +10,8 @@ Toruvio is a GPLv3 fork of [Nuvio TV](https://github.com/NuvioMedia/NuvioTVSmart
 
 - **Torrentio streams** — Torrentio is added as a built-in stream source for movies and series. The base URL, configuration path (for example `sort=seeders|qualityfilter=480p`) and a result limit can be configured in Settings → Integrations → Torrentio.
 - **qBittorrent downloads** — Configure the qBittorrent Web UI address, credentials, category, save path and options in Settings → Integrations → qBittorrent. When qBittorrent is enabled and configured, holding **OK** (about 0.7 s) on a torrent stream opens a dialog with **Play** and **Download in qBittorrent**. Sending a download also adds the title to the profile library so it is easy to find again.
-- **Downloads screen** — A dedicated Downloads entry in the sidebar lists torrents from qBittorrent with progress, speeds and ETA. Torrents can be paused, resumed or deleted (with confirmation). By default it shows the configured category; enable *Show all transfers* to see every torrent in qBittorrent.
-- **Automatic series organization** — After a series or anime torrent downloaded through Toruvio completes, it is renamed (via the qBittorrent API) into `Series name/Season N/SxxEyy.mkv` inside the qBittorrent save path, including sidecar subtitles. This can be turned off with *Organize series downloads* in Settings → Integrations → qBittorrent.
+- **Downloads screen** — A dedicated Downloads entry in the sidebar lists torrents from qBittorrent with progress, speeds and ETA. Torrents can be paused, resumed or deleted (with confirmation). By default it shows the configured category; enable _Show all transfers_ to see every torrent in qBittorrent.
+- **Automatic series organization** — After a series or anime torrent downloaded through Toruvio completes, it is renamed (via the qBittorrent API) into `Series name/Season N/SxxEyy.mkv` inside the qBittorrent save path, including sidecar subtitles. This can be turned off with _Organize series downloads_ in Settings → Integrations → qBittorrent.
 - **qBittorrent source tab** — When qBittorrent is configured and a completed torrent matches the current title, the source picker shows a **qBittorrent** tab next to Torrentio. It lists the episodes that are already downloaded (one card per episode, with the file name and size). Selecting an episode plays its `infoHash`/`fileIdx` through the existing P2P/EngineFS player; Toruvio never streams files directly from qBittorrent. Matching covers any completed torrent in qBittorrent, including titles added outside Toruvio. The exact file is selected from the torrent's file list, with support for season packs, interleaved subtitles and season-less anime numbering. If P2P is disabled for the active profile, Toruvio asks for consent before starting playback.
 
 ## qBittorrent setup
@@ -19,7 +19,7 @@ Toruvio is a GPLv3 fork of [Nuvio TV](https://github.com/NuvioMedia/NuvioTVSmart
 1. In qBittorrent, enable the **Web UI** (Tools → Options → Web UI) and set a username/password. Do not expose it to the public internet; Toruvio is meant to talk to it on your local network.
 2. In Toruvio, open **Settings → Integrations → qBittorrent**.
 3. Set the **Web UI address**, for example `http://192.168.1.10:8080`, then the username and password. On qBittorrent 5.2+ you can instead generate an API key in qBittorrent (Web UI → API Key) and paste it into the **API key** field; when set, it is sent as a Bearer token and the username/password are ignored.
-4. Optionally adjust the category (default `toruvio`), save path, *Add paused*, *Sequential download*, *Allow self-signed certificates* and *Show all transfers*.
+4. Optionally adjust the category (default `toruvio`), save path, _Add paused_, _Sequential download_, _Allow self-signed certificates_ and _Show all transfers_.
 5. Use **Test connection** to verify sign-in and read the qBittorrent version.
 
 qBittorrent credentials and settings are stored **only on this TV** (per profile) and are never sent to cloud sync. On webOS the TV app cannot call arbitrary LAN addresses directly, so requests go through the bundled companion service on a loopback-only HTTP proxy (`POST /qbittorrent`):
@@ -27,7 +27,7 @@ qBittorrent credentials and settings are stored **only on this TV** (per profile
 - only `http://` and `https://` targets, only `/api/v2/*` methods (GET/POST);
 - link-local and metadata addresses (`169.254.*`, `fe80::/10`, `metadata.google.internal`, etc.) are blocked;
 - no redirects are followed, requests time out after 15 s, responses are limited to 2 MiB;
-- TLS certificates are verified unless *Allow self-signed certificates* is explicitly enabled.
+- TLS certificates are verified unless _Allow self-signed certificates_ is explicitly enabled.
 
 The client talks to qBittorrent 4.x and 5.x (pause/resume automatically falls back to the 5.x `stop`/`start` endpoints).
 

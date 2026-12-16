@@ -25,17 +25,12 @@ globalThis.fetch = async () => {
 };
 
 const { addonRepository: repo } = await import("../js/data/repository/addonRepository.js");
-const { TorrentioSettingsStore, TORRENTIO_DEFAULT_BASE_URL } = await import(
-  "../js/data/local/torrentioSettingsStore.js"
-);
-const {
-  QbittorrentSettingsStore,
-  isQbittorrentConfigured,
-  normalizeQbittorrentBaseUrl
-} = await import("../js/data/local/qbittorrentSettingsStore.js");
-const { getProfileSettingsCloudSyncPendingVersion } = await import(
-  "../js/data/local/profileScopedStore.js"
-);
+const { TorrentioSettingsStore, TORRENTIO_DEFAULT_BASE_URL } =
+  await import("../js/data/local/torrentioSettingsStore.js");
+const { QbittorrentSettingsStore, isQbittorrentConfigured, normalizeQbittorrentBaseUrl } =
+  await import("../js/data/local/qbittorrentSettingsStore.js");
+const { getProfileSettingsCloudSyncPendingVersion } =
+  await import("../js/data/local/profileScopedStore.js");
 
 test.beforeEach(() => {
   storage.clear();
@@ -88,7 +83,10 @@ test("disabling Torrentio removes the synthetic addon and changes the cache sign
   const enabledSignature = TorrentioSettingsStore.getSignature();
   TorrentioSettingsStore.set({ enabled: false });
   assert.equal(repo.buildTorrentioAddon(), null);
-  assert.equal(repo.getCachedInstalledAddons().some((item) => item.id === "toruvio.torrentio"), false);
+  assert.equal(
+    repo.getCachedInstalledAddons().some((item) => item.id === "toruvio.torrentio"),
+    false
+  );
   assert.equal(TorrentioSettingsStore.getSignature(), "disabled");
   assert.notEqual(enabledSignature, "disabled");
 
@@ -105,7 +103,10 @@ test("qBittorrent settings normalize values and stay local without cloud sync", 
   assert.equal(normalizeQbittorrentBaseUrl("192.168.1.10:8080/"), "http://192.168.1.10:8080");
   assert.equal(normalizeQbittorrentBaseUrl("javascript:alert(1)"), "");
   assert.equal(isQbittorrentConfigured({ enabled: true, baseUrl: "" }), false);
-  assert.equal(isQbittorrentConfigured({ enabled: false, baseUrl: "http://192.168.1.10:8080" }), false);
+  assert.equal(
+    isQbittorrentConfigured({ enabled: false, baseUrl: "http://192.168.1.10:8080" }),
+    false
+  );
 
   const saved = QbittorrentSettingsStore.set({
     baseUrl: "192.168.1.10:8080/",

@@ -33,7 +33,10 @@ test("includes default trackers without duplicating stream trackers", () => {
     infoHash: HASH,
     sources: [primary]
   });
-  const matches = magnet.split("&tr=").slice(1).filter((entry) => decodeURIComponent(entry) === primary);
+  const matches = magnet
+    .split("&tr=")
+    .slice(1)
+    .filter((entry) => decodeURIComponent(entry) === primary);
   assert.equal(matches.length, 1);
   for (const tracker of DEFAULT_TORRENT_TRACKERS) {
     assert.ok(magnet.includes(`tr=${encodeURIComponent(tracker)}`));

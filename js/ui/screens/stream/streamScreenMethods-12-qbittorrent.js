@@ -48,9 +48,7 @@ export function createStreamScreenMethods12() {
       const filtered = typeof this.getFilteredStreams === "function" ? this.getFilteredStreams() : [];
       return (
         filtered.find((stream) => String(stream?.id || "") === id) ||
-        (Array.isArray(this.streams) ? this.streams : []).find(
-          (stream) => String(stream?.id || "") === id
-        ) ||
+        (Array.isArray(this.streams) ? this.streams : []).find((stream) => String(stream?.id || "") === id) ||
         null
       );
     },
@@ -150,9 +148,7 @@ export function createStreamScreenMethods12() {
         return;
       }
       const stream = this.findStreamForTorrentAction(streamId);
-      const headline = String(
-        stream?.behaviorHints?.filename || stream?.title || stream?.name || ""
-      )
+      const headline = String(stream?.behaviorHints?.filename || stream?.title || stream?.name || "")
         .split(/\r?\n/)[0]
         .trim();
       let dialog = null;
@@ -201,9 +197,7 @@ export function createStreamScreenMethods12() {
       if (!infoHash) {
         return null;
       }
-      const displayName = String(
-        stream?.behaviorHints?.filename || stream?.title || stream?.name || ""
-      )
+      const displayName = String(stream?.behaviorHints?.filename || stream?.title || stream?.name || "")
         .split(/\r?\n/)[0]
         .trim();
       try {
@@ -269,21 +263,13 @@ export function createStreamScreenMethods12() {
       }
       const settings = QbittorrentSettingsStore.get();
       if (!isQbittorrentConfigured(settings)) {
-        this.showStreamToast?.(
-          t(
-            "qbittorrent_toast_not_configured",
-            {},
-            "Configure qBittorrent in Settings → Integrations"
-          )
-        );
+        this.showStreamToast?.(t("qbittorrent_toast_not_configured", {}, "Configure qBittorrent in Settings → Integrations"));
         return false;
       }
       const dedupKey = getStreamInfoHash(stream) || String(streamId || "");
       const sentHashes = (this.qbittorrentSentHashes ||= new Set());
       if (sentHashes.has(dedupKey)) {
-        this.showStreamToast?.(
-          t("qbittorrent_toast_already_added", {}, "Already sent to qBittorrent")
-        );
+        this.showStreamToast?.(t("qbittorrent_toast_already_added", {}, "Already sent to qBittorrent"));
         return false;
       }
       if (this.qbittorrentPendingHashes?.has(dedupKey)) {
@@ -304,29 +290,13 @@ export function createStreamScreenMethods12() {
         console.warn("qBittorrent download request failed", error);
         if (Router.getCurrent() === "stream") {
           const code = String(error?.code || "");
-          let message = t(
-            "qbittorrent_toast_failed",
-            {},
-            "Could not send torrent to qBittorrent"
-          );
+          let message = t("qbittorrent_toast_failed", {}, "Could not send torrent to qBittorrent");
           if (code === "not_configured") {
-            message = t(
-              "qbittorrent_toast_not_configured",
-              {},
-              "Configure qBittorrent in Settings → Integrations"
-            );
+            message = t("qbittorrent_toast_not_configured", {}, "Configure qBittorrent in Settings → Integrations");
           } else if (code === "auth_failed") {
-            message = t(
-              "qbittorrent_toast_auth_failed",
-              {},
-              "qBittorrent login failed"
-            );
+            message = t("qbittorrent_toast_auth_failed", {}, "qBittorrent login failed");
           } else if (code === "proxy_unavailable" || code === "proxy_unreachable") {
-            message = t(
-              "qbittorrent_toast_unavailable",
-              {},
-              "qBittorrent is unavailable. Check the connection settings."
-            );
+            message = t("qbittorrent_toast_unavailable", {}, "qBittorrent is unavailable. Check the connection settings.");
           }
           this.showStreamToast?.(message);
         }

@@ -144,8 +144,7 @@ export const QbittorrentDownloadsStore = {
         ...normalized,
         episodes: normalized.episodes.length ? normalized.episodes : existing?.episodes || [],
         organizedAt: normalized.organizedAt || existing?.organizedAt || 0,
-        organizationVersion:
-          normalized.organizationVersion || existing?.organizationVersion || 0
+        organizationVersion: normalized.organizationVersion || existing?.organizationVersion || 0
       }
     };
     const nextState = normalizeDownloads({ links: nextLinks });

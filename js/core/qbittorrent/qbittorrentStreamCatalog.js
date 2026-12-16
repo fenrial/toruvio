@@ -209,9 +209,7 @@ export function buildQbittorrentCatalogStreams({
     );
     for (const episode of targetEpisodes) {
       const linkMatched = Boolean(
-        link &&
-          Number(link.season) === episode.season &&
-          Number(link.episode) === episode.episode
+        link && Number(link.season) === episode.season && Number(link.episode) === episode.episode
       );
       const match = {
         hash: detail.hash,

@@ -80,7 +80,13 @@ function normalizeTracker(value = "") {
     return "";
   }
   tracker = tracker.replace(/^tracker:/i, "").trim();
-  if (!tracker.startsWith("udp://") && !tracker.startsWith("http://") && !tracker.startsWith("https://") && !tracker.startsWith("ws://") && !tracker.startsWith("wss://")) {
+  if (
+    !tracker.startsWith("udp://") &&
+    !tracker.startsWith("http://") &&
+    !tracker.startsWith("https://") &&
+    !tracker.startsWith("ws://") &&
+    !tracker.startsWith("wss://")
+  ) {
     return "";
   }
   return tracker;
@@ -167,7 +173,10 @@ export function buildMagnetUriFromInfoHash(
   const allTrackers = [];
   const addTracker = (value) => {
     const normalized = normalizeTracker(value);
-    if (normalized && !allTrackers.some((item) => item.toLowerCase() === normalized.toLowerCase())) {
+    if (
+      normalized &&
+      !allTrackers.some((item) => item.toLowerCase() === normalized.toLowerCase())
+    ) {
       allTrackers.push(normalized);
     }
   };
@@ -176,7 +185,9 @@ export function buildMagnetUriFromInfoHash(
     DEFAULT_TORRENT_TRACKERS.forEach(addTracker);
   }
   const queryParts = [`xt=urn:btih:${encodeURIComponent(normalizedInfoHash)}`];
-  const safeDisplayName = String(displayName || "").trim().slice(0, 120);
+  const safeDisplayName = String(displayName || "")
+    .trim()
+    .slice(0, 120);
   if (safeDisplayName) {
     queryParts.push(`dn=${encodeURIComponent(safeDisplayName)}`);
   }

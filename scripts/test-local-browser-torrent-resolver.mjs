@@ -55,7 +55,11 @@ globalThis.fetch = async (url, init = {}) => {
     }
     return jsonResponse(404, {});
   }
-  assert.equal(parsed.origin, ORIGIN, `browser resolver must stay on the dev-server origin, got ${href}`);
+  assert.equal(
+    parsed.origin,
+    ORIGIN,
+    `browser resolver must stay on the dev-server origin, got ${href}`
+  );
 
   if (method === "POST" && parsed.pathname === `/${HASH}/create`) {
     createPayload = JSON.parse(String(init.body || "{}"));
@@ -73,9 +77,8 @@ globalThis.fetch = async (url, init = {}) => {
 
 const { Platform } = await import("../js/platform/index.js");
 const { TorrentSettingsStore } = await import("../js/data/local/torrentSettingsStore.js");
-const { WebOsEngineFsResolver, getCachedLocalEngineFsBaseUrl } = await import(
-  "../js/core/p2p/webosEngineFsResolver.js"
-);
+const { WebOsEngineFsResolver, getCachedLocalEngineFsBaseUrl } =
+  await import("../js/core/p2p/webosEngineFsResolver.js");
 
 test.beforeEach(() => {
   fetchCalls.length = 0;
@@ -108,7 +111,10 @@ test("browser resolver discovers the same-origin EngineFS proxy and creates via 
   assert.equal(getCachedLocalEngineFsBaseUrl(), ORIGIN);
 
   const expectedPrefix = `${ORIGIN}/${HASH}/0`;
-  assert.ok(result.stream?.url?.startsWith(expectedPrefix), `expected same-origin playback URL, got ${result.stream?.url}`);
+  assert.ok(
+    result.stream?.url?.startsWith(expectedPrefix),
+    `expected same-origin playback URL, got ${result.stream?.url}`
+  );
   assert.equal(result.stream.engineFs.kind, "webos-enginefs");
   assert.equal(result.stream.engineFs.infoHash, HASH);
   assert.equal(result.stream.engineFs.fileIdx, 0);
@@ -118,7 +124,9 @@ test("browser resolver discovers the same-origin EngineFS proxy and creates via 
   assert.ok(createPayload, "expected a POST /create request through the dev-server proxy");
   assert.ok(Array.isArray(createPayload.peerSearch?.sources));
   assert.ok(createPayload.peerSearch.sources.includes(`dht:${HASH}`));
-  assert.ok(createPayload.peerSearch.sources.includes("tracker:udp://tracker.example.test:80/announce"));
+  assert.ok(
+    createPayload.peerSearch.sources.includes("tracker:udp://tracker.example.test:80/announce")
+  );
 
   const resolvedState = WebOsEngineFsResolver.getResolvedStreamState(result.stream);
   assert.equal(resolvedState?.playbackUrl, result.stream.url);
@@ -146,9 +154,7 @@ test("browser resolver remove calls the same-origin EngineFS remove route", asyn
   const removed = await WebOsEngineFsResolver.remove(HASH);
   assert.equal(removed.status, "success");
   assert.ok(
-    fetchCalls.some(
-      (call) => call.method === "GET" && call.href === `${ORIGIN}/${HASH}/remove`
-    )
+    fetchCalls.some((call) => call.method === "GET" && call.href === `${ORIGIN}/${HASH}/remove`)
   );
 });
 

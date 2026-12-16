@@ -6,10 +6,7 @@ import {
   parseDownloadTorrentEpisode,
   resolveQbittorrentPlaybackFile
 } from "./qbittorrentDownloadMatcher.js";
-import {
-  getQbittorrentTorrentFiles,
-  renameQbittorrentTorrentFile
-} from "./qbittorrentClient.js";
+import { getQbittorrentTorrentFiles, renameQbittorrentTorrentFile } from "./qbittorrentClient.js";
 import { normalizeInfoHash } from "./qbittorrentMagnet.js";
 
 const SUBTITLE_EXTENSIONS = new Set(["srt", "ass", "ssa", "sub", "vtt", "idx", "sup"]);
@@ -68,12 +65,20 @@ export function sanitizeQbittorrentPathSegment(value = "") {
     return "";
   }
   if (segment.length > MAX_SEGMENT_LENGTH) {
-    segment = segment.slice(0, MAX_SEGMENT_LENGTH).trim().replace(/[. ]+$/g, "");
+    segment = segment
+      .slice(0, MAX_SEGMENT_LENGTH)
+      .trim()
+      .replace(/[. ]+$/g, "");
   }
   return segment;
 }
 
-export function formatQbittorrentEpisodeFileName(season, episode, extension = "", episodeEnd = null) {
+export function formatQbittorrentEpisodeFileName(
+  season,
+  episode,
+  extension = "",
+  episodeEnd = null
+) {
   const seasonNumber = Number(season);
   const episodeNumber = positiveInteger(episode);
   if (!Number.isFinite(seasonNumber) || seasonNumber < 0 || episodeNumber == null) {
@@ -129,9 +134,7 @@ function isPlausibleTrailingEpisodeNumber(value) {
 function stripTrailingFilenameTags(value = "") {
   let result = String(value || "").trim();
   for (let index = 0; index < 8; index += 1) {
-    const next = result
-      .replace(/\s*(?:\[[^\[\]]*\]|\([^()]*\)|【[^】]*】)\s*$/, "")
-      .trim();
+    const next = result.replace(/\s*(?:\[[^\[\]]*\]|\([^()]*\)|【[^】]*】)\s*$/, "").trim();
     if (next === result) {
       break;
     }
@@ -216,9 +219,7 @@ function resolveSeasonlessNumberingMode({
       (left, right) =>
         Number(left.season) - Number(right.season) || Number(left.episode) - Number(right.episode)
     );
-  const multipleSeasons = new Set(
-    positiveEpisodes.map((entry) => Number(entry.season))
-  ).size > 1;
+  const multipleSeasons = new Set(positiveEpisodes.map((entry) => Number(entry.season))).size > 1;
   const minCandidate = Math.min(...numbers);
   const maxCandidate = Math.max(...numbers);
   const targetNumbers = seasonEpisodes.map((entry) => Number(entry.episode));
@@ -227,8 +228,7 @@ function resolveSeasonlessNumberingMode({
     (video) => Number.isFinite(Number(link?.fileIdx)) && video.index === Number(link.fileIdx)
   );
   const anchorInfo = anchorVideo ? organizerFileEpisodeInfo(anchorVideo.name) : null;
-  const anchorNumber =
-    anchorInfo && anchorInfo.season == null ? Number(anchorInfo.episode) : null;
+  const anchorNumber = anchorInfo && anchorInfo.season == null ? Number(anchorInfo.episode) : null;
   const anchorAbsolute =
     multipleSeasons && anchorEpisode != null
       ? getQbittorrentAbsoluteEpisodePosition(positiveEpisodes, anchorSeason, anchorEpisode)
@@ -237,9 +237,9 @@ function resolveSeasonlessNumberingMode({
   if (multipleSeasons && positiveEpisodes.length) {
     const anchorMatchesAbsolute = Boolean(
       anchorNumber != null &&
-        anchorAbsolute != null &&
-        anchorNumber === anchorAbsolute &&
-        anchorNumber !== anchorEpisode
+      anchorAbsolute != null &&
+      anchorNumber === anchorAbsolute &&
+      anchorNumber !== anchorEpisode
     );
     const looksLikeAbsoluteRange =
       maxCandidate > targetMax || videos.length === positiveEpisodes.length;
@@ -258,9 +258,7 @@ function resolveSeasonlessNumberingMode({
       assignedNumbers.add(Number(assignment.episode));
     }
   });
-  const referenceNumbers = targetNumbers.length
-    ? targetNumbers
-    : Array.from(assignedNumbers);
+  const referenceNumbers = targetNumbers.length ? targetNumbers : Array.from(assignedNumbers);
   if (referenceNumbers.length) {
     const referenceSet = new Set(referenceNumbers);
     const referenceMax = Math.max(...referenceNumbers);
@@ -275,11 +273,7 @@ function resolveSeasonlessNumberingMode({
     ) {
       return "relative";
     }
-  } else if (
-    anchorNumber != null &&
-    anchorEpisode != null &&
-    anchorNumber === anchorEpisode
-  ) {
+  } else if (anchorNumber != null && anchorEpisode != null && anchorNumber === anchorEpisode) {
     return "relative";
   }
   return null;
@@ -290,9 +284,9 @@ function resolveEpisodeFile(files, link, episode, episodes) {
   const anchorSeason = Number(link?.season);
   const linkMatched = Boolean(
     anchorEpisode != null &&
-      Number.isFinite(anchorSeason) &&
-      Number(episode?.season) === anchorSeason &&
-      Number(episode?.episode) === anchorEpisode
+    Number.isFinite(anchorSeason) &&
+    Number(episode?.season) === anchorSeason &&
+    Number(episode?.episode) === anchorEpisode
   );
   const match = {
     hash: link?.hash,
@@ -375,9 +369,9 @@ function buildFileEpisodeAssignments(link, files, videos) {
   });
 
   const episodes = normalizeEpisodes(link?.episodes);
-  const sortedEpisodes = episodes.slice().sort(
-    (left, right) => left.season - right.season || left.episode - right.episode
-  );
+  const sortedEpisodes = episodes
+    .slice()
+    .sort((left, right) => left.season - right.season || left.episode - right.episode);
   const seasonEpisodes = sortedEpisodes.filter(
     (episode) => episode.season === Math.trunc(anchorSeason)
   );
@@ -390,11 +384,7 @@ function buildFileEpisodeAssignments(link, files, videos) {
     .filter((video) => !assignments.has(video.index))
     .map((video) => ({ video, info: parsedByVideo.get(video.index) }))
     .filter((entry) => entry.info?.season == null && entry.info?.episode > 0);
-  if (
-    seasonlessCandidates.length &&
-    Number.isFinite(anchorSeason) &&
-    anchorSeason >= 0
-  ) {
+  if (seasonlessCandidates.length && Number.isFinite(anchorSeason) && anchorSeason >= 0) {
     const mode = resolveSeasonlessNumberingMode({
       link,
       candidates: seasonlessCandidates,
@@ -663,7 +653,11 @@ export async function organizeQbittorrentDownloads(settings = {}, torrents = [])
         // Leave the link retryable when one or more video files could not be
         // mapped; otherwise the unorganized file would stay in the root forever.
         retryAfterByHash.set(hash, Date.now() + ORGANIZE_RETRY_DELAY_MS);
-        console.warn("qBittorrent organize left unassigned video files", hash, unassignedVideoPaths);
+        console.warn(
+          "qBittorrent organize left unassigned video files",
+          hash,
+          unassignedVideoPaths
+        );
         results.push({
           hash,
           renamed: plan.length,

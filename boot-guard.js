@@ -51,7 +51,9 @@
       }
     }
     try {
-      var appControl = window.tizen.application.getCurrentApplication().getRequestedAppControl().appControl;
+      var appControl = window.tizen.application
+        .getCurrentApplication()
+        .getRequestedAppControl().appControl;
       var data = appControl.data || [];
       for (var item = 0; item < data.length; item += 1) {
         if (data[item] && data[item].key === "contentTarget") {

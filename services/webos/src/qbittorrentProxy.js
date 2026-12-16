@@ -128,7 +128,11 @@ function validateQbittorrentTarget(payload) {
     return { ok: false, statusCode: 400, message: "Credentials in the URL are not allowed" };
   }
   if (isLinkLocalHostname(parsed.hostname)) {
-    return { ok: false, statusCode: 403, message: "Link-local qBittorrent targets are not allowed" };
+    return {
+      ok: false,
+      statusCode: 403,
+      message: "Link-local qBittorrent targets are not allowed"
+    };
   }
 
   var method = String((payload && payload.method) || "GET").toUpperCase();
@@ -254,7 +258,9 @@ function proxyQbittorrentRequest(payload, callback) {
     var contentType = "application/x-www-form-urlencoded";
     if (/^application\/x-www-form-urlencoded(?:\s*;.*)?$/i.test(rawContentType)) {
       contentType = "application/x-www-form-urlencoded";
-    } else if (/^multipart\/form-data;\s*boundary=[A-Za-z0-9'()+_,\-./:=?]{1,70}$/i.test(rawContentType)) {
+    } else if (
+      /^multipart\/form-data;\s*boundary=[A-Za-z0-9'()+_,\-./:=?]{1,70}$/i.test(rawContentType)
+    ) {
       // Boundary tokens are case-sensitive; keep the caller's original value.
       contentType = rawContentType;
     } else if (/^application\/json(?:\s*;.*)?$/i.test(rawContentType)) {
@@ -373,12 +379,7 @@ function createQbittorrentProxyHandler() {
     }
 
     if (req.method !== "POST") {
-      sendJson(
-        res,
-        405,
-        { ok: false, error: "Method not allowed" },
-        { Allow: "POST, OPTIONS" }
-      );
+      sendJson(res, 405, { ok: false, error: "Method not allowed" }, { Allow: "POST, OPTIONS" });
       return true;
     }
 

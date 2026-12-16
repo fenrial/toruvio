@@ -2,13 +2,7 @@
 import * as internals from "./settingsScreenContext.js";
 
 export function renderQbittorrentIntegrationDetail(model) {
-  const {
-    QbittorrentSettingsStore,
-    isQbittorrentConfigured,
-    testQbittorrentConnection,
-    t,
-    maskValue
-  } = internals;
+  const { QbittorrentSettingsStore, isQbittorrentConfigured, testQbittorrentConnection, t, maskValue } = internals;
 
   const clearTestStatus = () => {
     this.qbittorrentTestStatus = null;
@@ -140,45 +134,21 @@ export function renderQbittorrentIntegrationDetail(model) {
       this.qbittorrentTestStatus = {
         kind: "success",
         message: version
-          ? t(
-              "settings.integration.qbittorrent.test.successWithVersion",
-              { version },
-              `Connected to qBittorrent ${version}`
-            )
+          ? t("settings.integration.qbittorrent.test.successWithVersion", { version }, `Connected to qBittorrent ${version}`)
           : t("settings.integration.qbittorrent.test.success", {}, "Connected to qBittorrent")
       };
     } catch (error) {
       console.warn("qBittorrent connection test failed", error);
       const code = String(error?.code || "");
-      let message = t(
-        "settings.integration.qbittorrent.test.failed",
-        {},
-        "Could not connect to qBittorrent"
-      );
+      let message = t("settings.integration.qbittorrent.test.failed", {}, "Could not connect to qBittorrent");
       if (code === "not_configured") {
-        message = t(
-          "settings.integration.qbittorrent.test.notConfigured",
-          {},
-          "Set the qBittorrent Web UI address first"
-        );
+        message = t("settings.integration.qbittorrent.test.notConfigured", {}, "Set the qBittorrent Web UI address first");
       } else if (code === "auth_failed" || (code === "request_failed" && Number(error?.status || 0) === 403)) {
-        message = t(
-          "settings.integration.qbittorrent.test.authFailed",
-          {},
-          "Login failed. Check your username and password"
-        );
+        message = t("settings.integration.qbittorrent.test.authFailed", {}, "Login failed. Check your username and password");
       } else if (code === "proxy_unavailable") {
-        message = t(
-          "settings.integration.qbittorrent.test.unavailable",
-          {},
-          "The companion service is unavailable on this TV"
-        );
+        message = t("settings.integration.qbittorrent.test.unavailable", {}, "The companion service is unavailable on this TV");
       } else if (code === "timeout") {
-        message = t(
-          "settings.integration.qbittorrent.test.timeout",
-          {},
-          "qBittorrent did not respond in time"
-        );
+        message = t("settings.integration.qbittorrent.test.timeout", {}, "qBittorrent did not respond in time");
       }
       this.qbittorrentTestStatus = { kind: "error", message };
     }
@@ -229,22 +199,14 @@ export function renderQbittorrentIntegrationDetail(model) {
           ${this.renderActionRow({
             focusKey: "integration:qbittorrent:username",
             title: t("settings.integration.qbittorrent.username.title", {}, "Username"),
-            subtitle: t(
-              "settings.integration.qbittorrent.username.subtitle",
-              {},
-              "Stored on this TV only and never synced to the cloud"
-            ),
+            subtitle: t("settings.integration.qbittorrent.username.subtitle", {}, "Stored on this TV only and never synced to the cloud"),
             value: settings.username || t("common.notSet", {}, "Not set"),
             disabled: !settings.enabled
           })}
           ${this.renderActionRow({
             focusKey: "integration:qbittorrent:password",
             title: t("settings.integration.qbittorrent.password.title", {}, "Password"),
-            subtitle: t(
-              "settings.integration.qbittorrent.password.subtitle",
-              {},
-              "Stored on this TV only and never synced to the cloud"
-            ),
+            subtitle: t("settings.integration.qbittorrent.password.subtitle", {}, "Stored on this TV only and never synced to the cloud"),
             value: maskValue(settings.password, t("common.notSet", {}, "Not set")),
             disabled: !settings.enabled
           })}
@@ -273,33 +235,21 @@ export function renderQbittorrentIntegrationDetail(model) {
           ${this.renderActionRow({
             focusKey: "integration:qbittorrent:savePath",
             title: t("settings.integration.qbittorrent.savePath.title", {}, "Save path"),
-            subtitle: t(
-              "settings.integration.qbittorrent.savePath.subtitle",
-              {},
-              "Optional folder on the qBittorrent server"
-            ),
+            subtitle: t("settings.integration.qbittorrent.savePath.subtitle", {}, "Optional folder on the qBittorrent server"),
             value: settings.savePath || t("settings.integration.qbittorrent.savePath.default", {}, "Default"),
             disabled: !settings.enabled
           })}
           ${this.renderToggleRow({
             focusKey: "integration:qbittorrent:addPaused",
             title: t("settings.integration.qbittorrent.addPaused.title", {}, "Add paused"),
-            subtitle: t(
-              "settings.integration.qbittorrent.addPaused.subtitle",
-              {},
-              "Start new torrents paused"
-            ),
+            subtitle: t("settings.integration.qbittorrent.addPaused.subtitle", {}, "Start new torrents paused"),
             checked: Boolean(settings.addPaused),
             disabled: !settings.enabled
           })}
           ${this.renderToggleRow({
             focusKey: "integration:qbittorrent:sequential",
             title: t("settings.integration.qbittorrent.sequential.title", {}, "Sequential download"),
-            subtitle: t(
-              "settings.integration.qbittorrent.sequential.subtitle",
-              {},
-              "Download pieces in order"
-            ),
+            subtitle: t("settings.integration.qbittorrent.sequential.subtitle", {}, "Download pieces in order"),
             checked: Boolean(settings.sequential),
             disabled: !settings.enabled
           })}
@@ -339,11 +289,7 @@ export function renderQbittorrentIntegrationDetail(model) {
           ${this.renderActionRow({
             focusKey: "integration:qbittorrent:test",
             title: t("settings.integration.qbittorrent.test.title", {}, "Test connection"),
-            subtitle: t(
-              "settings.integration.qbittorrent.test.subtitle",
-              {},
-              "Sign in to qBittorrent Web UI and read its version"
-            ),
+            subtitle: t("settings.integration.qbittorrent.test.subtitle", {}, "Sign in to qBittorrent Web UI and read its version"),
             value: testStatusMessage,
             disabled: !settings.enabled || !configured
           })}

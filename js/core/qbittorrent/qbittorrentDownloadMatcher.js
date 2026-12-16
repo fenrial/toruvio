@@ -148,9 +148,10 @@ export function parseDownloadTorrentEpisode(value = "") {
 }
 
 function parseDownloadTorrentEpisodeUncached(source) {
-  const sxe = /(?:^|[^a-z0-9])s(\d{1,2})[\s._-]*e(\d{1,4})(?:[\s._-]*(?:-|\u2013|to)[\s._-]*e?(\d{1,4}))?/i.exec(
-    source
-  );
+  const sxe =
+    /(?:^|[^a-z0-9])s(\d{1,2})[\s._-]*e(\d{1,4})(?:[\s._-]*(?:-|\u2013|to)[\s._-]*e?(\d{1,4}))?/i.exec(
+      source
+    );
   if (sxe) {
     const episode = Number(sxe[2]);
     const end = Number(sxe[3]);
@@ -198,9 +199,8 @@ function parseDownloadTorrentEpisodeUncached(source) {
   ) {
     return buildSeasonlessEpisodeMatch(dashEpisode[1], dashEpisode[2]);
   }
-  const episodeOnly = /(?:^|[^a-z0-9])(?:e|ep|episode|\u044d\u043f)[\s._-]*(\d{1,4})(?:[^0-9]|$)/i.exec(
-    source
-  );
+  const episodeOnly =
+    /(?:^|[^a-z0-9])(?:e|ep|episode|\u044d\u043f)[\s._-]*(\d{1,4})(?:[^0-9]|$)/i.exec(source);
   if (episodeOnly) {
     // "Show.S02.EP05" carries its season before the EP token; keep it so the
     // matcher does not accept this release for every season.
@@ -232,9 +232,10 @@ function parseDownloadTorrentEpisodeUncached(source) {
       seasonPack: true
     };
   }
-  const spokenSeason = /(?:^|[^a-z0-9])(?:seasons?|series|\u0441\u0435\u0437\u043e\u043d)[\s._-]*(\d{1,2})(?:[^0-9]|$)/i.exec(
-    source
-  );
+  const spokenSeason =
+    /(?:^|[^a-z0-9])(?:seasons?|series|\u0441\u0435\u0437\u043e\u043d)[\s._-]*(\d{1,2})(?:[^0-9]|$)/i.exec(
+      source
+    );
   if (spokenSeason) {
     if (hasMultiSeasonRange(source)) {
       return buildSeriesPackMatch();
@@ -267,28 +268,12 @@ function hasMultiSeasonRange(name = "") {
   return (
     /(?:^|[^a-z0-9])seasons?[\s._-]*\d{1,2}[\s._-]*(?:-|\u2013|to)[\s._-]*\d{1,2}(?:[^0-9]|$)/i.test(
       source
-    ) ||
-    /(?:^|[^a-z0-9])s\d{1,2}[\s._-]*(?:-|\u2013|to)[\s._-]*s?\d{1,2}(?:[^0-9]|$)/i.test(
-      source
-    )
+    ) || /(?:^|[^a-z0-9])s\d{1,2}[\s._-]*(?:-|\u2013|to)[\s._-]*s?\d{1,2}(?:[^0-9]|$)/i.test(source)
   );
 }
 
 const TECHNICAL_EPISODE_NUMBERS = new Set([
-  144,
-  240,
-  264,
-  265,
-  266,
-  360,
-  480,
-  540,
-  576,
-  720,
-  1080,
-  1440,
-  2160,
-  4320
+  144, 240, 264, 265, 266, 360, 480, 540, 576, 720, 1080, 1440, 2160, 4320
 ]);
 
 function isPlausibleEpisodeNumber(value, { allowTechnical = false } = {}) {
@@ -471,7 +456,11 @@ function linkMatchesEpisode(link = {}, isSeries = false, targetEpisode = null) {
   const targetEpisodeNumber = Number(targetEpisode?.episode);
   const linkSeason = Number(link?.season);
   const linkEpisode = Number(link?.episode);
-  if (!Number.isFinite(targetSeason) || !Number.isFinite(targetEpisodeNumber) || targetEpisodeNumber <= 0) {
+  if (
+    !Number.isFinite(targetSeason) ||
+    !Number.isFinite(targetEpisodeNumber) ||
+    targetEpisodeNumber <= 0
+  ) {
     return false;
   }
   return linkSeason === targetSeason && linkEpisode === targetEpisodeNumber;
@@ -506,7 +495,16 @@ function findCompletedTorrents(torrents = []) {
   return byHash;
 }
 
-function buildMatch({ hash, torrent, source, score, link = null, season = null, episode = null, isSeasonPack = false }) {
+function buildMatch({
+  hash,
+  torrent,
+  source,
+  score,
+  link = null,
+  season = null,
+  episode = null,
+  isSeasonPack = false
+}) {
   const linkedTrackers = Array.isArray(link?.trackers) ? link.trackers : [];
   return {
     hash,
@@ -550,7 +548,10 @@ export function matchQbittorrentDownload({
     if (!completed) {
       return;
     }
-    if (!linkMatchesItem(link, meta, params) || !linkMatchesEpisode(link, isSeries, targetEpisode)) {
+    if (
+      !linkMatchesItem(link, meta, params) ||
+      !linkMatchesEpisode(link, isSeries, targetEpisode)
+    ) {
       return;
     }
     const match = buildMatch({
@@ -578,7 +579,12 @@ export function matchQbittorrentDownload({
   const metaYear = qbittorrentYearForMeta(meta, params);
   const targetSeason = Number(targetEpisode?.season);
   const targetEpisodeNumber = Number(targetEpisode?.episode);
-  if (isSeries && (!Number.isFinite(targetSeason) || !Number.isFinite(targetEpisodeNumber) || targetEpisodeNumber <= 0)) {
+  if (
+    isSeries &&
+    (!Number.isFinite(targetSeason) ||
+      !Number.isFinite(targetEpisodeNumber) ||
+      targetEpisodeNumber <= 0)
+  ) {
     return null;
   }
   // Long-running anime releases use absolute numbering ("One Piece - 1085")
@@ -642,7 +648,13 @@ export function matchQbittorrentDownload({
     if (!isSeries && titleScore.yearConflict) {
       return;
     }
-    const episodeScore = isSeries ? (torrentEpisode?.hasEpisode ? 120 : fullSeriesPack ? 60 : 75) : 0;
+    const episodeScore = isSeries
+      ? torrentEpisode?.hasEpisode
+        ? 120
+        : fullSeriesPack
+          ? 60
+          : 75
+      : 0;
     const totalScore = titleScore.score + episodeScore;
     const minimumScore = isSeries ? 120 : 100;
     if (totalScore < minimumScore) {
@@ -663,7 +675,8 @@ export function matchQbittorrentDownload({
     if (
       !best ||
       match.score > best.score ||
-      (match.score === best.score && Number(torrent?.added_on || 0) > Number(best.torrent?.added_on || 0))
+      (match.score === best.score &&
+        Number(torrent?.added_on || 0) > Number(best.torrent?.added_on || 0))
     ) {
       best = match;
     }
@@ -744,7 +757,9 @@ export function isDownloadVideoFile(name = "") {
 }
 
 function isSampleVideo(name = "") {
-  const normalized = ` ${String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
+  const normalized = ` ${String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")} `;
   return normalized.includes(" sample ");
 }
 
@@ -804,12 +819,7 @@ function publicVideoFile(file) {
   return file ? { raw: file.raw, index: file.index, name: file.name, size: file.size } : null;
 }
 
-function episodeMatchesTarget(
-  info,
-  targetSeason,
-  targetEpisode,
-  targetAbsoluteEpisode = null
-) {
+function episodeMatchesTarget(info, targetSeason, targetEpisode, targetAbsoluteEpisode = null) {
   if (!info?.hasEpisode) {
     return false;
   }
@@ -892,9 +902,7 @@ export function resolveQbittorrentPlaybackFile(
   files = [],
   { match = null, targetEpisode = null, episodes = [], isSeries = false, videoFiles = null } = {}
 ) {
-  const videos = Array.isArray(videoFiles)
-    ? videoFiles
-    : listQbittorrentVideoFiles(files);
+  const videos = Array.isArray(videoFiles) ? videoFiles : listQbittorrentVideoFiles(files);
   if (!videos.length) {
     return null;
   }
@@ -911,7 +919,11 @@ export function resolveQbittorrentPlaybackFile(
 
   const targetSeason = Number(targetEpisode?.season);
   const targetEpisodeNumber = Number(targetEpisode?.episode);
-  if (!Number.isFinite(targetSeason) || !Number.isFinite(targetEpisodeNumber) || targetEpisodeNumber <= 0) {
+  if (
+    !Number.isFinite(targetSeason) ||
+    !Number.isFinite(targetEpisodeNumber) ||
+    targetEpisodeNumber <= 0
+  ) {
     return videos.length === 1 ? publicVideoFile(videos[0]) : null;
   }
   const targetAbsoluteEpisode = absoluteEpisodePosition(
@@ -1005,7 +1017,8 @@ export function resolveQbittorrentPlaybackFile(
         Number(left.season) - Number(right.season) || Number(left.episode) - Number(right.episode)
     );
   const absoluteIndex = allEpisodes.findIndex(
-    (entry) => Number(entry?.season) === targetSeason && Number(entry?.episode) === targetEpisodeNumber
+    (entry) =>
+      Number(entry?.season) === targetSeason && Number(entry?.episode) === targetEpisodeNumber
   );
   if (absoluteIndex >= 0 && videos.length === allEpisodes.length) {
     return publicVideoFile(videos[absoluteIndex]);

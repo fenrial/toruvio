@@ -37,9 +37,7 @@ export function getLocalEngineFsCandidateBaseUrls() {
   return candidates;
 }
 
-export async function discoverLocalEngineFsBaseUrl({
-  timeoutMs = LOCAL_BROWSER_ENGINEFS_PROBE_TIMEOUT_MS
-} = {}) {
+export async function discoverLocalEngineFsBaseUrl({ timeoutMs = LOCAL_BROWSER_ENGINEFS_PROBE_TIMEOUT_MS } = {}) {
   if (!globalThis.location) {
     cachedLocalEngineFsBaseUrl = "";
     return "";

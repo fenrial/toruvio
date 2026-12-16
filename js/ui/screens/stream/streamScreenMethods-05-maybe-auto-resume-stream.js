@@ -266,14 +266,8 @@ export function createStreamScreenMethods05() {
         return names;
       }
       const withoutQbittorrent = names.filter((name) => name !== "qBittorrent");
-      const torrentioIndex = withoutQbittorrent.findIndex((name) =>
-        /^torrentio\b/i.test(String(name || ""))
-      );
-      withoutQbittorrent.splice(
-        torrentioIndex >= 0 ? torrentioIndex + 1 : withoutQbittorrent.length,
-        0,
-        "qBittorrent"
-      );
+      const torrentioIndex = withoutQbittorrent.findIndex((name) => /^torrentio\b/i.test(String(name || "")));
+      withoutQbittorrent.splice(torrentioIndex >= 0 ? torrentioIndex + 1 : withoutQbittorrent.length, 0, "qBittorrent");
       return withoutQbittorrent;
     },
     getFilteredStreams(filter = this.addonFilter) {

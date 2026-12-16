@@ -40,11 +40,7 @@ export function renderTorrentioIntegrationDetail(model) {
     this.openTextDialog({
       title: t("settings.integration.torrentio.config.dialogTitle", {}, "Torrentio configuration path"),
       value: TorrentioSettingsStore.get().config || "",
-      placeholder: t(
-        "settings.integration.torrentio.config.placeholder",
-        {},
-        "Optional, for example sort=seeders|qualityfilter=480p"
-      ),
+      placeholder: t("settings.integration.torrentio.config.placeholder", {}, "Optional, for example sort=seeders|qualityfilter=480p"),
       clearLabel: t("action_clear", {}, "Clear"),
       returnFocusKey: "integration:torrentio:config",
       onClear: () => {
@@ -98,11 +94,7 @@ export function renderTorrentioIntegrationDetail(model) {
           ${this.renderActionRow({
             focusKey: "integration:torrentio:baseUrl",
             title: t("settings.integration.torrentio.baseUrl.title", {}, "Base URL"),
-            subtitle: t(
-              "settings.integration.torrentio.baseUrl.subtitle",
-              {},
-              "Torrentio-compatible API endpoint"
-            ),
+            subtitle: t("settings.integration.torrentio.baseUrl.subtitle", {}, "Torrentio-compatible API endpoint"),
             value: settings.baseUrl || TORRENTIO_DEFAULT_BASE_URL,
             disabled: !settings.enabled
           })}
@@ -120,11 +112,7 @@ export function renderTorrentioIntegrationDetail(model) {
           ${this.renderActionRow({
             focusKey: "integration:torrentio:maxResults",
             title: t("settings.integration.torrentio.maxResults.title", {}, "Maximum results"),
-            subtitle: t(
-              "settings.integration.torrentio.maxResults.subtitle",
-              {},
-              "Limit how many torrent streams Torrentio returns"
-            ),
+            subtitle: t("settings.integration.torrentio.maxResults.subtitle", {}, "Limit how many torrent streams Torrentio returns"),
             value: maxResultsLabel(settings.maxResults),
             disabled: !settings.enabled
           })}

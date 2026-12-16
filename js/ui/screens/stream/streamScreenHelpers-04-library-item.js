@@ -48,21 +48,12 @@ export function buildLibraryItemFromStreamParams(params = {}) {
     return null;
   }
   const itemType = normalizeLibraryItemType(source.itemType || source.type);
-  const title =
-    cleanText(source.itemTitle || source.playerTitle || source.title || source.name) ||
-    contentId;
+  const title = cleanText(source.itemTitle || source.playerTitle || source.title || source.name) || contentId;
   const year = parseYear(source);
-  const poster =
-    cleanText(source.poster || source.landscapePoster || source.backdrop) || null;
-  const background =
-    cleanText(source.backdrop || source.landscapePoster || source.poster) || null;
-  const imdbId =
-    cleanText(source.imdbId || source.imdb_id) ||
-    (/^tt\d+$/i.test(contentId) ? contentId : null);
-  const imdbRatingValue =
-    source.imdbRating == null || source.imdbRating === ""
-      ? null
-      : Number(source.imdbRating);
+  const poster = cleanText(source.poster || source.landscapePoster || source.backdrop) || null;
+  const background = cleanText(source.backdrop || source.landscapePoster || source.poster) || null;
+  const imdbId = cleanText(source.imdbId || source.imdb_id) || (/^tt\d+$/i.test(contentId) ? contentId : null);
+  const imdbRatingValue = source.imdbRating == null || source.imdbRating === "" ? null : Number(source.imdbRating);
   return {
     itemId: contentId,
     itemType,
@@ -75,10 +66,7 @@ export function buildLibraryItemFromStreamParams(params = {}) {
     background,
     description: cleanText(source.description || source.itemDescription),
     releaseInfo: year ? String(year) : cleanText(String(source.releaseInfo || "")),
-    imdbRating:
-      imdbRatingValue != null && Number.isFinite(imdbRatingValue)
-        ? imdbRatingValue
-        : null,
+    imdbRating: imdbRatingValue != null && Number.isFinite(imdbRatingValue) ? imdbRatingValue : null,
     genres: parseGenres(source.genres),
     addonBaseUrl: cleanText(source.addonBaseUrl) || null,
     year

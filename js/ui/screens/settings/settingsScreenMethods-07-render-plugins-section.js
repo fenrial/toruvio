@@ -161,20 +161,12 @@ export function createSettingsScreenMethods07() {
                 ${this.renderActionRow({
                   focusKey: "integration:hub:torrentio",
                   title: t("settings.integration.torrentio.label", {}, "Torrentio"),
-                  subtitle: t(
-                    "settings.integration.torrentio.hubSubtitle",
-                    {},
-                    "Torrent search provider for movies and series"
-                  )
+                  subtitle: t("settings.integration.torrentio.hubSubtitle", {}, "Torrent search provider for movies and series")
                 })}
                 ${this.renderActionRow({
                   focusKey: "integration:hub:qbittorrent",
                   title: t("settings.integration.qbittorrent.label", {}, "qBittorrent"),
-                  subtitle: t(
-                    "settings.integration.qbittorrent.hubSubtitle",
-                    {},
-                    "Send torrents from streams to your qBittorrent server"
-                  )
+                  subtitle: t("settings.integration.qbittorrent.hubSubtitle", {}, "Send torrents from streams to your qBittorrent server")
                 })}
               </div>
             </div>

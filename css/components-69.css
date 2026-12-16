@@ -72,7 +72,10 @@
   font-weight: 500;
   letter-spacing: 0.2px;
   cursor: pointer;
-  transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .downloads-header-button .material-icons,
