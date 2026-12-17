@@ -12,6 +12,7 @@ import {
   getStreamTrackerSources
 } from "../../../core/qbittorrent/qbittorrentMagnet.js";
 import { NuvioDialog } from "../../components/nuvioDialog.js";
+import { Environment } from "../../../platform/environment.js";
 
 export const TORRENT_LONG_PRESS_MS = 700;
 
@@ -60,11 +61,223 @@ export function createStreamScreenMethods12() {
       this.qbittorrentHold = null;
     },
 
+    clearQbittorrentPointerHoldState() {
+      if (this.qbittorrentPointerHold?.timer) {
+        clearTimeout(this.qbittorrentPointerHold.timer);
+      }
+      this.qbittorrentPointerHold = null;
+    },
+
+    disarmQbittorrentPointerReleaseGuard() {
+      this.qbittorrentPointerReleaseGuard?.dispose?.();
+    },
+
+    armQbittorrentPointerReleaseGuard({ autoCleanupMs = 0 } = {}) {
+      this.disarmQbittorrentPointerReleaseGuard();
+      const win = globalThis.window;
+      if (!win?.addEventListener || !win?.removeEventListener) {
+        return;
+      }
+      let releaseClickTimer = null;
+      let safetyCleanupTimer = null;
+      const swallow = (event) => {
+        event?.preventDefault?.();
+        event?.stopPropagation?.();
+        event?.stopImmediatePropagation?.();
+      };
+      const cleanup = () => {
+        win.removeEventListener("mouseup", onMouseUp, true);
+        win.removeEventListener("click", onClick, true);
+        if (releaseClickTimer) {
+          clearTimeout(releaseClickTimer);
+          releaseClickTimer = null;
+        }
+        if (safetyCleanupTimer) {
+          clearTimeout(safetyCleanupTimer);
+          safetyCleanupTimer = null;
+        }
+        if (this.qbittorrentPointerReleaseGuard === guard) {
+          this.qbittorrentPointerReleaseGuard = null;
+        }
+        this.qbittorrentPointerSwallowClick = false;
+        this.clearQbittorrentPointerHoldState();
+      };
+      const onMouseUp = (event) => {
+        swallow(event);
+        win.removeEventListener("mouseup", onMouseUp, true);
+        if (releaseClickTimer) {
+          clearTimeout(releaseClickTimer);
+        }
+        releaseClickTimer = setTimeout(cleanup, 300);
+      };
+      const onClick = (event) => {
+        swallow(event);
+        cleanup();
+      };
+      const guard = { dispose: cleanup };
+      this.qbittorrentPointerReleaseGuard = guard;
+      win.addEventListener("mouseup", onMouseUp, true);
+      win.addEventListener("click", onClick, true);
+      if (autoCleanupMs > 0) {
+        // The mouseup that opened the dialog already passed the window capture
+        // phase, so only the click right after it needs to be swallowed.
+        safetyCleanupTimer = setTimeout(cleanup, autoCleanupMs);
+      }
+    },
+
     cleanupQbittorrentDownloadAction() {
+      this.unbindQbittorrentDownloadPointerEvents?.();
       this.clearQbittorrentHoldState();
       this.qbittorrentActionDialog?.destroy?.();
       this.qbittorrentActionDialog = null;
       this.qbittorrentSentHashes = null;
+    },
+
+    bindQbittorrentDownloadPointerEvents() {
+      const container = this.container;
+      if (!container || !Environment.isWebOS()) {
+        return;
+      }
+      if (this.boundQbittorrentPointerContainer === container) {
+        return;
+      }
+      this.unbindQbittorrentDownloadPointerEvents();
+      this.boundQbittorrentPointerDown = (event) => this.handleQbittorrentPointerDown(event);
+      this.boundQbittorrentPointerUp = (event) => this.handleQbittorrentPointerUp(event);
+      this.boundQbittorrentPointerOut = (event) => this.handleQbittorrentPointerOut(event);
+      container.addEventListener("mousedown", this.boundQbittorrentPointerDown);
+      container.addEventListener("mouseup", this.boundQbittorrentPointerUp);
+      container.addEventListener("mouseout", this.boundQbittorrentPointerOut);
+      this.boundQbittorrentPointerContainer = container;
+    },
+
+    unbindQbittorrentDownloadPointerEvents() {
+      const container = this.boundQbittorrentPointerContainer;
+      if (container) {
+        if (this.boundQbittorrentPointerDown) {
+          container.removeEventListener("mousedown", this.boundQbittorrentPointerDown);
+        }
+        if (this.boundQbittorrentPointerUp) {
+          container.removeEventListener("mouseup", this.boundQbittorrentPointerUp);
+        }
+        if (this.boundQbittorrentPointerOut) {
+          container.removeEventListener("mouseout", this.boundQbittorrentPointerOut);
+        }
+      }
+      this.boundQbittorrentPointerContainer = null;
+      this.boundQbittorrentPointerDown = null;
+      this.boundQbittorrentPointerUp = null;
+      this.boundQbittorrentPointerOut = null;
+      this.clearQbittorrentPointerHoldState();
+      this.disarmQbittorrentPointerReleaseGuard();
+      this.qbittorrentPointerSwallowClick = false;
+    },
+
+    getTorrentHoldTargetFromNode(node) {
+      const element = node?.closest?.(".focusable[data-action='playStream'][data-stream-id]") || null;
+      if (!element || !this.container?.contains?.(element)) {
+        return null;
+      }
+      if (!isQbittorrentConfigured(QbittorrentSettingsStore.get())) {
+        return null;
+      }
+      const streamId = String(element.dataset?.streamId || "");
+      const stream = this.findStreamForTorrentAction(streamId);
+      if (!stream || !isTorrentDownloadableStream(stream)) {
+        return null;
+      }
+      return { element, streamId };
+    },
+
+    handleQbittorrentPointerDown(event) {
+      if (event?.button !== 0) {
+        return;
+      }
+      this.qbittorrentPointerSwallowClick = false;
+      this.clearQbittorrentPointerHoldState();
+      const target = this.getTorrentHoldTargetFromNode(event?.target);
+      if (!target) {
+        return;
+      }
+      const pending = {
+        streamId: target.streamId,
+        element: target.element,
+        holdTriggered: false,
+        startedAt: Date.now(),
+        downStamp: Number(event?.timeStamp) > 0 ? Number(event.timeStamp) : 0,
+        timer: null
+      };
+      pending.timer = setTimeout(() => {
+        pending.timer = null;
+        if (this.qbittorrentPointerHold !== pending || pending.holdTriggered) {
+          return;
+        }
+        if (Router.getCurrent() !== "stream" || !this.container?.contains?.(pending.element)) {
+          this.clearQbittorrentPointerHoldState();
+          return;
+        }
+        pending.holdTriggered = true;
+        this.openTorrentActionDialog(
+          pending.streamId,
+          this.qbittorrentHold && !this.qbittorrentHold.holdTriggered
+            ? { fromPointer: true, suppressEnterUntilKeyUp: true }
+            : { fromPointer: true }
+        );
+      }, TORRENT_LONG_PRESS_MS);
+      this.qbittorrentPointerHold = pending;
+    },
+
+    handleQbittorrentPointerUp(event) {
+      const pending = this.qbittorrentPointerHold;
+      if (!pending) {
+        return;
+      }
+      const upStamp = Number(event?.timeStamp) > 0 ? Number(event.timeStamp) : 0;
+      const heldMs = pending.downStamp && upStamp ? upStamp - pending.downStamp : Date.now() - pending.startedAt;
+      const heldLongEnough = heldMs >= TORRENT_LONG_PRESS_MS;
+      if (!pending.holdTriggered && heldLongEnough && Router.getCurrent() === "stream") {
+        if (pending.timer) {
+          clearTimeout(pending.timer);
+          pending.timer = null;
+        }
+        pending.holdTriggered = true;
+        this.qbittorrentPointerSwallowClick = true;
+        this.clearQbittorrentPointerHoldState();
+        this.openTorrentActionDialog(
+          pending.streamId,
+          this.qbittorrentHold && !this.qbittorrentHold.holdTriggered
+            ? { fromPointer: true, suppressEnterUntilKeyUp: true, pointerReleasePending: false }
+            : { fromPointer: true, pointerReleasePending: false }
+        );
+        return;
+      }
+      this.qbittorrentPointerSwallowClick = Boolean(pending.holdTriggered);
+      this.clearQbittorrentPointerHoldState();
+    },
+
+    handleQbittorrentPointerOut(event) {
+      const pending = this.qbittorrentPointerHold;
+      if (!pending || pending.holdTriggered) {
+        return;
+      }
+      const related = event?.relatedTarget;
+      if (related && pending.element?.contains?.(related)) {
+        return;
+      }
+      const outStamp = Number(event?.timeStamp) > 0 ? Number(event.timeStamp) : 0;
+      const heldMs = pending.downStamp && outStamp ? outStamp - pending.downStamp : Date.now() - pending.startedAt;
+      if (heldMs < TORRENT_LONG_PRESS_MS) {
+        this.clearQbittorrentPointerHoldState();
+      }
+    },
+
+    shouldSwallowQbittorrentPointerClick() {
+      if (!this.qbittorrentPointerSwallowClick) {
+        return false;
+      }
+      this.qbittorrentPointerSwallowClick = false;
+      this.clearQbittorrentPointerHoldState();
+      return true;
     },
 
     handleTorrentLongPressKeyDown(event) {
@@ -116,7 +329,12 @@ export function createStreamScreenMethods12() {
           return;
         }
         pending.holdTriggered = true;
-        this.openTorrentActionDialog(streamId);
+        this.openTorrentActionDialog(
+          streamId,
+          this.qbittorrentPointerHold && !this.qbittorrentPointerHold.holdTriggered
+            ? { fromPointer: true, suppressEnterUntilKeyUp: true }
+            : {}
+        );
       }, TORRENT_LONG_PRESS_MS);
       this.qbittorrentHold = pending;
       return true;
@@ -131,6 +349,7 @@ export function createStreamScreenMethods12() {
         return false;
       }
       const holdTriggered = Boolean(pending.holdTriggered);
+      const heldLongEnough = Number(event?.keyDownDurationMs || 0) >= TORRENT_LONG_PRESS_MS;
       const streamId = pending.streamId;
       const dialogOpen = Boolean(this.qbittorrentActionDialog);
       this.clearQbittorrentHoldState();
@@ -138,14 +357,24 @@ export function createStreamScreenMethods12() {
         event?.preventDefault?.();
         return true;
       }
+      if (heldLongEnough) {
+        event?.preventDefault?.();
+        this.openTorrentActionDialog(streamId);
+        return true;
+      }
       event?.preventDefault?.();
       void this.playStream(streamId);
       return true;
     },
 
-    openTorrentActionDialog(streamId) {
+    openTorrentActionDialog(streamId, { fromPointer = false, suppressEnterUntilKeyUp = !fromPointer, pointerReleasePending = true } = {}) {
       if (this.qbittorrentActionDialog) {
         return;
+      }
+      if (fromPointer) {
+        this.armQbittorrentPointerReleaseGuard({
+          autoCleanupMs: pointerReleasePending ? 0 : 250
+        });
       }
       const stream = this.findStreamForTorrentAction(streamId);
       const headline = String(stream?.behaviorHints?.filename || stream?.title || stream?.name || "")
@@ -155,6 +384,9 @@ export function createStreamScreenMethods12() {
       const closeAndRun = (callback) => {
         this.qbittorrentActionDialog = null;
         this.clearQbittorrentHoldState();
+        this.clearQbittorrentPointerHoldState?.();
+        this.disarmQbittorrentPointerReleaseGuard?.();
+        this.qbittorrentPointerSwallowClick = false;
         dialog?.destroy?.();
         callback();
       };
@@ -162,7 +394,7 @@ export function createStreamScreenMethods12() {
         title: t("qbittorrent_stream_action_title", {}, "Stream action"),
         subtitle: headline || null,
         widthVw: 54.2,
-        suppressEnterUntilKeyUp: true,
+        suppressEnterUntilKeyUp,
         buttons: [
           {
             key: "play",
@@ -186,6 +418,9 @@ export function createStreamScreenMethods12() {
         onDismiss: () => {
           this.qbittorrentActionDialog = null;
           this.clearQbittorrentHoldState();
+          this.clearQbittorrentPointerHoldState?.();
+          this.disarmQbittorrentPointerReleaseGuard?.();
+          this.qbittorrentPointerSwallowClick = false;
         }
       });
       this.qbittorrentActionDialog = dialog;

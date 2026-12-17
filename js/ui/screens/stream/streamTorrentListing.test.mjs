@@ -151,7 +151,11 @@ test("enabling P2P from the consent dialog persists the setting and continues pl
 });
 
 const { createStreamScreenMethods13 } = await import("./streamScreenMethods-13-qbittorrent-tab.js");
-const { createStreamScreenMethods12 } = await import("./streamScreenMethods-12-qbittorrent.js");
+const { createStreamScreenMethods12, TORRENT_LONG_PRESS_MS } =
+  await import("./streamScreenMethods-12-qbittorrent.js");
+const { QbittorrentSettingsStore } =
+  await import("../../../data/local/qbittorrentSettingsStore.js");
+const { Router } = await import("../../navigation/routerState.js");
 const { buildLibraryItemFromStreamParams } =
   await import("./streamScreenHelpers-04-library-item.js");
 const { savedLibraryRepository } =
@@ -194,6 +198,103 @@ test("downloaded torrent items are added to the local library once", async () =>
   assert.equal(await ctx.addDownloadedStreamToLibrary(), true);
   const afterSecond = await savedLibraryRepository.getAll(1000);
   assert.equal(afterSecond.filter((item) => item.contentId === "tt1234567").length, 1);
+});
+
+test("OK hold on a downloadable torrent opens the stream action dialog; short OK plays", () => {
+  QbittorrentSettingsStore.set({ enabled: true, baseUrl: "http://qb.example.test:8080" });
+  const card = {
+    dataset: { action: "playStream", streamId: torrentStream.id }
+  };
+  const plays = [];
+  const opened = [];
+  const ctx = {
+    ...createStreamScreenMethods12(),
+    params: { itemId: "tt7366338", itemType: "series" },
+    streams: [torrentStream],
+    getFilteredStreams: () => [torrentStream],
+    container: { querySelector: () => card, contains: () => true },
+    playStream: (streamId) => plays.push(streamId),
+    openTorrentActionDialog: (streamId, options) => opened.push({ streamId, options })
+  };
+  const down = { keyCode: 13, preventDefault() {} };
+
+  assert.equal(ctx.handleTorrentLongPressKeyDown(down), true);
+  assert.deepEqual(plays, []);
+  assert.equal(
+    ctx.handleTorrentLongPressKeyUp({
+      keyCode: 13,
+      keyDownDurationMs: 120,
+      preventDefault() {}
+    }),
+    true
+  );
+  assert.deepEqual(plays, [torrentStream.id]);
+  assert.equal(opened.length, 0);
+
+  assert.equal(ctx.handleTorrentLongPressKeyDown(down), true);
+  assert.equal(
+    ctx.handleTorrentLongPressKeyUp({
+      keyCode: 13,
+      keyDownDurationMs: TORRENT_LONG_PRESS_MS + 50,
+      preventDefault() {}
+    }),
+    true
+  );
+  assert.equal(plays.length, 1);
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].streamId, torrentStream.id);
+  QbittorrentSettingsStore.set({ enabled: true, baseUrl: "" });
+});
+
+test("Magic Remote pointer long hold on a torrent card opens the dialog instead of playing", async () => {
+  QbittorrentSettingsStore.set({ enabled: true, baseUrl: "http://qb.example.test:8080" });
+  const previousGetCurrent = Router.getCurrent;
+  Router.getCurrent = () => "stream";
+  const card = {
+    dataset: { action: "playStream", streamId: torrentStream.id },
+    contains: () => false,
+    closest: () => card
+  };
+  const plays = [];
+  const opened = [];
+  const ctx = {
+    ...createStreamScreenMethods10(),
+    ...createStreamScreenMethods12(),
+    params: { itemId: "tt7366338", itemType: "series" },
+    streams: [torrentStream],
+    getFilteredStreams: () => [torrentStream],
+    container: { querySelector: () => card, contains: (node) => node === card },
+    onPointerFocus() {},
+    playStream: (streamId) => plays.push(streamId),
+    openTorrentActionDialog: (streamId, options) => opened.push({ streamId, options })
+  };
+
+  // Short pointer click still plays.
+  ctx.handleQbittorrentPointerDown({ button: 0, target: card, timeStamp: 1000 });
+  ctx.handleQbittorrentPointerUp({ target: card, timeStamp: 1100 });
+  assert.equal(ctx.onPointerActivate(card), true);
+  assert.deepEqual(plays, [torrentStream.id]);
+  assert.equal(opened.length, 0);
+
+  // Timer-driven hold opens the dialog while the pointer is still down, and the
+  // release click is swallowed instead of playing.
+  ctx.handleQbittorrentPointerDown({ button: 0, target: card, timeStamp: 2000 });
+  await new Promise((resolve) => setTimeout(resolve, TORRENT_LONG_PRESS_MS + 60));
+  assert.equal(opened.length, 1);
+  assert.deepEqual(opened[0], { streamId: torrentStream.id, options: { fromPointer: true } });
+  ctx.handleQbittorrentPointerUp({ target: card, timeStamp: 2800 });
+  assert.equal(ctx.onPointerActivate(card), true);
+  assert.equal(plays.length, 1);
+
+  // A release after a slow timer also opens the dialog instead of playing.
+  ctx.handleQbittorrentPointerDown({ button: 0, target: card, timeStamp: 5000 });
+  ctx.handleQbittorrentPointerUp({ target: card, timeStamp: 5800 });
+  assert.equal(opened.length, 2);
+  assert.equal(plays.length, 1);
+  assert.equal(ctx.onPointerActivate(card), true);
+  assert.equal(plays.length, 1);
+  Router.getCurrent = previousGetCurrent;
+  QbittorrentSettingsStore.set({ enabled: true, baseUrl: "" });
 });
 
 test("qBittorrent cards carry the episode metadata used by playback", () => {

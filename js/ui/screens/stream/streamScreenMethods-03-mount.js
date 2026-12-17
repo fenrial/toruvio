@@ -24,6 +24,7 @@ export function createStreamScreenMethods03() {
       streamRepository.setLocalPluginSearchPaused(false);
       this.container = document.getElementById("stream");
       ScreenUtils.show(this.container);
+      this.bindQbittorrentDownloadPointerEvents?.();
       this.params = params || {};
       this.bindStreamParty();
       this.streamLinkCacheProfileId = activeStreamLinkProfile();

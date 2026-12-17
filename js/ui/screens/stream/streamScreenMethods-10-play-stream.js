@@ -417,6 +417,9 @@ export function createStreamScreenMethods10() {
       if (!target || !this.container?.contains(target)) {
         return false;
       }
+      if (this.shouldSwallowQbittorrentPointerClick?.(target)) {
+        return true;
+      }
       const actionTarget = target.closest?.("[data-action]") || target;
       this.onPointerFocus(actionTarget);
       const action = String(actionTarget.dataset.action || "");
