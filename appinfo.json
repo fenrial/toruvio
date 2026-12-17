@@ -1,6 +1,6 @@
 {
   "id": "space.toruvio.webos",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "vendor": "Toruvio",
   "type": "web",
   "main": "index.html",
