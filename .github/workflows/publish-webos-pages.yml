@@ -1,0 +1,87 @@
+name: Publish webOS IPK to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Write local.properties
+        env:
+          NUVIO_LOCAL_PROPERTIES: ${{ secrets.NUVIO_LOCAL_PROPERTIES }}
+        run: |
+          if [ -n "$NUVIO_LOCAL_PROPERTIES" ]; then
+            printf '%s\n' "$NUVIO_LOCAL_PROPERTIES" > local.properties
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build full HD / UHD IPK
+        run: npm run package:webos
+
+      - name: Build 720p IPK
+        run: npm run package:webos:720
+
+      - name: Prepare Pages site
+        run: |
+          VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
+          mkdir -p site
+
+          cp "space.toruvio.webos_${VERSION}_all.ipk" site/toruvio-webos-1080p.ipk
+          cp "space.toruvio.webos_${VERSION}_1280x720_all.ipk" site/toruvio-webos-720p.ipk
+
+          cat > site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="ru">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Toruvio для LG webOS</title>
+          </head>
+          <body>
+            <h1>Toruvio для LG webOS</h1>
+            <p>IPK-пакеты для установки на телевизор:</p>
+            <ul>
+              <li><a href="toruvio-webos-1080p.ipk" download>Скачать IPK — 1920×1080 (UHD)</a></li>
+              <li><a href="toruvio-webos-720p.ipk" download>Скачать IPK — 1280×720 (Full HD)</a></li>
+            </ul>
+            <p>Установка: скачайте IPK на ПК и установите через webOS Dev Mode (<code>ares-install</code>) или укажите ссылку в Homebrew Channel.</p>
+          </body>
+          </html>
+          EOF
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
