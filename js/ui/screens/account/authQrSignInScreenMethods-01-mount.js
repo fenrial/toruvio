@@ -86,22 +86,12 @@ export function createAuthQrSignInScreenMethods01() {
       }
 
       const configuration = this.serverConfiguration || ServerConfigurationStore.getActive();
-      const loginModeItem =
-        !this.isSignedIn && this.supportsEmailAuth && this.supportsQrAuth
-          ? [
-              {
-                action: this.useEmailLogin ? "login-qr" : "login-email",
-                label: I18n.t(this.useEmailLogin ? "server_options_login_with_qr" : "server_options_login_with_email")
-              }
-            ]
-          : [];
       const menuItems = configuration?.isCustom
         ? [
-            ...loginModeItem,
             { action: "use-official", label: I18n.t("server_options_use_official") },
             { action: "connect-custom", label: I18n.t("server_options_change_custom") }
           ]
-        : [...loginModeItem, { action: "connect-custom", label: I18n.t("server_options_connect_custom") }];
+        : [{ action: "connect-custom", label: I18n.t("server_options_connect_custom") }];
 
       this.container.innerHTML = `
           <div class="qr-layout">
@@ -113,7 +103,7 @@ export function createAuthQrSignInScreenMethods01() {
               </div>
 
               <div class="qr-copy-block">
-                <h1 class="qr-title">${I18n.t("auth.qr.title")}</h1>
+                <h1 class="qr-title">${this.getTitle()}</h1>
                 <p id="qr-description" class="qr-description">${this.getLeftDescription()}</p>
                 ${this.renderConnectedAccountIdentity()}
               </div>
@@ -126,15 +116,8 @@ export function createAuthQrSignInScreenMethods01() {
                   <p id="qr-card-subtitle" class="qr-card-subtitle">${this.getCardSubtitle()}</p>
                 </header>
 
-                <p class="qr-login-instruction">
-                  ${
-                    this.isSignedIn
-                      ? I18n.t("auth.qr.syncedData")
-                      : this.useEmailLogin
-                        ? I18n.t("auth.email.instruction")
-                        : I18n.t("auth.qr.scanInstruction")
-                  }
-                </p>
+                ${this.renderAuthMethodButtons()}
+                ${this.renderLoginInstruction()}
                 ${this.renderLoginContent()}
                 ${!this.isSignedIn ? this.renderTermsAcknowledgement() : ""}
                 <div class="qr-actions">${this.renderActions()}</div>
@@ -156,37 +139,81 @@ export function createAuthQrSignInScreenMethods01() {
         ? ".server-dialog-cancel"
         : this.isServerMenuOpen
           ? ".qr-server-menu-item.focusable"
-          : this.focusAfterRender || (this.useEmailLogin && !this.isSignedIn ? "#auth-email-input" : "#qr-refresh-btn");
+          : this.focusAfterRender ||
+            (this.useEmailLogin && !this.isSignedIn
+              ? "#auth-email-input"
+              : this.useQrLogin || this.isSignedIn
+                ? "#qr-refresh-btn"
+                : ".qr-server-menu-trigger");
       const focusContainer = this.showSignOutConfirmation ? this.container.querySelector(".auth-signout-confirm-dialog") : this.container;
       this.focusAfterRender = null;
       ScreenUtils.setInitialFocus(focusContainer, initialSelector);
+    },
+    renderAuthMethodButtons() {
+      if (this.isSignedIn || !this.supportsEmailAuth || !this.supportsQrAuth) {
+        return "";
+      }
+      const emailActive = Boolean(this.useEmailLogin);
+      const qrActive = Boolean(this.useQrLogin);
+      return `
+          <div class="qr-auth-methods">
+            <button type="button" id="auth-login-password-btn"
+                    class="qr-auth-method-btn focusable${emailActive ? " is-active" : ""}"
+                    data-action="login-email" aria-pressed="${emailActive ? "true" : "false"}">
+              ${escapeHtml(I18n.t("server_options_login_with_email"))}
+            </button>
+            <button type="button" id="auth-login-qr-btn"
+                    class="qr-auth-method-btn focusable${qrActive ? " is-active" : ""}"
+                    data-action="login-qr" aria-pressed="${qrActive ? "true" : "false"}">
+              ${escapeHtml(I18n.t("server_options_login_with_qr"))}
+            </button>
+          </div>
+        `;
+    },
+    renderLoginInstruction() {
+      const instruction = this.isSignedIn ? I18n.t("auth.qr.syncedData") : this.useQrLogin ? I18n.t("auth.qr.scanInstruction") : "";
+      if (!instruction) {
+        return "";
+      }
+      return `<p class="qr-login-instruction">${escapeHtml(instruction)}</p>`;
     },
     renderLoginContent() {
       if (this.isSignedIn) {
         return this.renderConnectedStats();
       }
       if (this.useEmailLogin) {
+        const disabled = this.isEmailSubmitting ? " disabled" : "";
         return `
             <form id="auth-email-form" class="qr-email-form" novalidate>
-              <label class="qr-input-label" for="auth-email-input">${escapeHtml(I18n.t("auth.email.emailLabel"))}</label>
-              <input id="auth-email-input" class="qr-auth-input focusable" data-action="email-input"
-                     type="email" autocomplete="username" autocapitalize="none" spellcheck="false"
-                     dir="ltr"
-                     placeholder="${escapeHtml(I18n.t("auth.email.placeholder"))}"
-                     value="${escapeHtml(this.email)}" />
-              <label class="qr-input-label" for="auth-password-input">${escapeHtml(I18n.t("auth.email.passwordLabel"))}</label>
-              <input id="auth-password-input" class="qr-auth-input focusable" data-action="password-input"
-                     type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"
-                     dir="ltr"
-                     placeholder="${escapeHtml(I18n.t("auth.email.passwordPlaceholder"))}"
-                     value="${escapeHtml(this.password)}" />
-              <button type="button" id="auth-email-submit" class="qr-action-btn qr-action-btn-primary focusable"
-                      data-action="email-submit" ${this.isEmailSubmitting ? "disabled" : ""}>
+              <div class="qr-form-field">
+                <label class="qr-input-label" for="auth-email-input">${escapeHtml(I18n.t("auth.email.emailLabel"))}</label>
+                <input id="auth-email-input" class="qr-auth-input focusable" data-action="email-input"
+                       type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false"
+                       enterkeyhint="next" dir="ltr"${disabled}
+                       placeholder="${escapeHtml(I18n.t("auth.email.placeholder"))}"
+                       value="${escapeHtml(this.email)}" />
+              </div>
+              <div class="qr-form-field">
+                <label class="qr-input-label" for="auth-password-input">${escapeHtml(I18n.t("auth.email.passwordLabel"))}</label>
+                <input id="auth-password-input" class="qr-auth-input focusable" data-action="password-input"
+                       type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"
+                       enterkeyhint="go" dir="ltr"${disabled}
+                       placeholder="${escapeHtml(I18n.t("auth.email.passwordPlaceholder"))}"
+                       value="${escapeHtml(this.password)}" />
+              </div>
+              ${this.emailError ? `<p class="qr-login-error" role="alert">${escapeHtml(this.emailError)}</p>` : ""}
+              <button type="button" id="auth-email-submit" class="qr-action-btn qr-action-btn-primary qr-auth-submit focusable"
+                      data-action="email-submit"${disabled} aria-busy="${this.isEmailSubmitting ? "true" : "false"}">
                 ${escapeHtml(I18n.t(this.isEmailSubmitting ? "auth.email.signingIn" : "auth.email.signIn"))}
               </button>
-              ${this.emailError ? `<p class="qr-login-error" role="alert">${escapeHtml(this.emailError)}</p>` : ""}
             </form>
           `;
+      }
+
+      if (!this.useQrLogin) {
+        return `
+          <p class="qr-login-error" role="alert">${escapeHtml(I18n.t("auth.qr.notConfigured"))}</p>
+        `;
       }
 
       return `
@@ -286,9 +313,11 @@ export function createAuthQrSignInScreenMethods01() {
              </button>`
         : this.useEmailLogin
           ? ""
-          : `<button type="button" id="qr-refresh-btn" class="qr-action-btn qr-action-btn-primary focusable" data-action="refresh">
-                 ${escapeHtml(I18n.t("auth.qr.refresh"))}
-               </button>`;
+          : this.useQrLogin
+            ? `<button type="button" id="qr-refresh-btn" class="qr-action-btn qr-action-btn-primary focusable" data-action="refresh">
+                   ${escapeHtml(I18n.t("auth.qr.refresh"))}
+                 </button>`
+            : "";
       const continueLabel = `<button type="button" id="qr-back-btn" class="qr-action-btn qr-action-btn-secondary focusable" data-action="back">
           ${escapeHtml(backLabel)}
         </button>`;

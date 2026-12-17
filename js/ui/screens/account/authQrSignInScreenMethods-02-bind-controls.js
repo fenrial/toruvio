@@ -94,7 +94,7 @@ export function createAuthQrSignInScreenMethods02() {
     toggleLoginMode(useEmail) {
       // Auth requests already in flight cannot safely be cancelled.
       if (!this.isMounted || this.isLeaving || this.isSignedIn || this.isStartingQr || this.isPolling || this.isEmailSubmitting) return;
-      if (!this.supportsEmailAuth || !this.supportsQrAuth) return;
+      if (useEmail ? !this.supportsEmailAuth : !this.supportsQrAuth) return;
       if (this.useEmailLogin === useEmail) {
         this.isServerMenuOpen = false;
         this.render();
@@ -176,11 +176,18 @@ export function createAuthQrSignInScreenMethods02() {
         qrContainer.innerHTML = `<canvas class="qr-image qr-image-canvas" aria-label="${escapeHtml(
           I18n.t("auth.qr.qrImageAlt")
         )}"></canvas>`;
-        try {
-          QrCodeGenerator.generate(qrContainer.querySelector("canvas"), content, 320);
-        } catch (error) {
+        const showQrUnavailable = (error) => {
           console.warn("Unable to render QR code locally", error);
-          qrContainer.innerHTML = `<span class="qr-code-unavailable">${escapeHtml(I18n.t("auth.qr.unavailable"))}</span>`;
+          if (this.qrResult !== result) return;
+          const container = this.container?.querySelector("#qr-container");
+          if (container) {
+            container.innerHTML = `<span class="qr-code-unavailable">${escapeHtml(I18n.t("auth.qr.unavailable"))}</span>`;
+          }
+        };
+        try {
+          Promise.resolve(QrCodeGenerator.generate(qrContainer.querySelector("canvas"), content, 320)).catch(showQrUnavailable);
+        } catch (error) {
+          showQrUnavailable(error);
         }
       }
       if (manualText) {

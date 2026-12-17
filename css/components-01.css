@@ -319,25 +319,75 @@ button:focus-visible {
   text-align: center;
 }
 
-.qr-email-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(560px, 100%);
+.qr-auth-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(680px, 100%);
   margin: 0 auto;
 }
 
+.qr-auth-method-btn {
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: #171717;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 500;
+  transform: scale(1);
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.qr-auth-method-btn.is-active {
+  border-color: rgb(255 255 255 / 0.55);
+  background: #262626;
+  color: var(--text-color);
+}
+
+.qr-auth-method-btn.focused {
+  border-color: #fff;
+  background: #fff;
+  color: #111;
+  transform: scale(1.03);
+}
+
+.qr-email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(520px, 100%);
+  margin: 14px auto 0;
+}
+
+.qr-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .qr-input-label {
-  margin-top: 4px;
+  margin: 0;
+  padding-left: 4px;
   color: var(--text-secondary);
   font-size: 17px;
+  font-weight: 500;
   line-height: 1.2;
+  letter-spacing: 0.02em;
 }
 
 .qr-auth-input {
   width: 100%;
-  min-height: 66px;
-  padding: 0 20px;
+  min-height: 72px;
+  padding: 0 22px;
   box-sizing: border-box;
   border: 2px solid #333;
   border-radius: 16px;
@@ -346,13 +396,19 @@ button:focus-visible {
   font: inherit;
   font-size: 22px;
   outline: none;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .qr-auth-input.focused,
 .qr-auth-input:focus {
-  border-color: #f5f5f5;
+  border-color: #fff;
   background: #fff;
   color: #111;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.12);
 }
 
 .qr-auth-input::placeholder {
@@ -364,9 +420,27 @@ button:focus-visible {
   color: rgb(0 0 0 / 0.46);
 }
 
+.qr-auth-input:disabled {
+  opacity: 0.6;
+}
+
+.qr-email-form .qr-login-error {
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid rgb(255 138 128 / 0.35);
+  border-radius: 12px;
+  background: rgb(244 67 54 / 0.12);
+  text-align: left;
+}
+
 .qr-email-form .qr-action-btn {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 6px;
+}
+
+.qr-auth-submit {
+  height: 78px;
+  font-weight: 600;
 }
 
 .qr-login-error,

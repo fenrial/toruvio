@@ -27,10 +27,14 @@ export const ENV_PROPERTY_KEYS = [
   "PREMIUMIZE_CLIENT_ID"
 ];
 
+// Public client configuration of the official Nuvio backend. These values are
+// embedded in every official TV build and are safe to ship; they only need to be
+// overridden when pointing the app at a self-hosted server.
 const DEFAULT_ENV_VALUES = {
-  NUVIO_SUPABASE_URL: "",
-  NUVIO_SUPABASE_ANON_KEY: "",
-  NUVIO_SUPABASE_FALLBACK_URL: "",
+  NUVIO_SUPABASE_URL: "https://api.nuvio.tv",
+  NUVIO_SUPABASE_ANON_KEY:
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzgxNTIxMzQ2LCJleHAiOjE5MzkyMDEzNDZ9.tmQaj682pwzehpqlgCDMnySOqiUvpgRbrE43T4VJpDI",
+  NUVIO_SUPABASE_FALLBACK_URL: "https://api-two.nuvioapp.space",
   TV_LOGIN_WEB_BASE_URL: "https://nuvio.tv/tv-login",
   DEVICE_LOGIN_WEB_BASE_URL: "https://nuvio.tv/link",
   YOUTUBE_PROXY_URL: "youtube-proxy.html",
@@ -93,6 +97,14 @@ export function parseProperties(source = "") {
   return properties;
 }
 
+const DEFAULT_WHEN_BLANK_KEYS = new Set([
+  "NUVIO_SUPABASE_URL",
+  "NUVIO_SUPABASE_ANON_KEY",
+  "NUVIO_SUPABASE_FALLBACK_URL",
+  "INTRODB_API_URL",
+  "SPONSOR_NAMES"
+]);
+
 export function normalizeEnvProperties(properties = {}) {
   const env = {};
   ENV_PROPERTY_KEYS.forEach((key) => {
@@ -100,8 +112,7 @@ export function normalizeEnvProperties(properties = {}) {
       ? properties[key]
       : DEFAULT_ENV_VALUES[key];
     const normalizedValue = String(rawValue ?? "");
-    const shouldUseDefault =
-      (key === "INTRODB_API_URL" || key === "SPONSOR_NAMES") && !normalizedValue.trim();
+    const shouldUseDefault = DEFAULT_WHEN_BLANK_KEYS.has(key) && !normalizedValue.trim();
     env[key] = shouldUseDefault ? DEFAULT_ENV_VALUES[key] : normalizedValue;
   });
   return env;

@@ -156,6 +156,11 @@ export function createAuthQrSignInScreenMethods03() {
       }
       Router.back({ skipConsume: true });
     },
+    getTitle() {
+      if (this.isSignedIn) return I18n.t("auth.account.title");
+      if (this.useEmailLogin) return I18n.t("auth.login.title");
+      return I18n.t("auth.qr.title");
+    },
     getLeftDescription() {
       if (this.isSignedIn) return I18n.t("auth.qr.leftDescriptionSignedIn");
       if (this.useEmailLogin) return I18n.t("auth.email.hint");
@@ -164,6 +169,7 @@ export function createAuthQrSignInScreenMethods03() {
     getCardSubtitle() {
       if (this.isSignedIn) return I18n.t("auth.qr.cardSubtitleSignedIn");
       if (this.useEmailLogin) return I18n.t("auth.email.instruction");
+      if (!this.useQrLogin) return I18n.t("auth.qr.notConfigured");
       return I18n.t("auth.qr.cardSubtitleSignedOut");
     },
     getBackButtonLabel() {

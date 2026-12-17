@@ -397,6 +397,7 @@ const KEY_ALIASES = {
   "auth.qr.leftDescriptionSignedOut": "auth_qr_phone_hint",
   "auth.qr.manualInstruction": "auth_qr_manual_instruction",
   "auth.qr.notConfigured": "auth_qr_not_configured",
+  "auth.login.title": "auth_login_title",
   "auth.qr.preparing": "auth_qr_generating",
   "auth.qr.refresh": "auth_qr_refresh",
   "auth.qr.scanPrompt": "auth_qr_scan_instruction",
