@@ -26,7 +26,10 @@ async function loadMethods(streamRepository, overrides = {}) {
   const internals = {
     PlayerController: {},
     shouldTreatAsNaturalPlaybackCompletion: () => true,
-    PlayerSettingsStore: { get: () => ({}), getSnapshot: () => ({}) },
+    PlayerSettingsStore: {
+      get: () => ({ preloadNextEpisodeSources: true }),
+      getSnapshot: () => ({ preloadNextEpisodeSources: true })
+    },
     Router: {},
     shouldShowNextEpisodeCardRule: () => true,
     normalizeItemType: (value) => String(value || "series").toLowerCase(),

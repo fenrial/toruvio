@@ -18,6 +18,8 @@ export function createStreamScreenMethods11() {
       this.cleanupQbittorrentDownloadAction?.();
       this.qbittorrentLoadToken = Number(this.qbittorrentLoadToken || 0) + 1;
       this.qbittorrentStreams = [];
+      this.cancelSimklRewatchPrompt?.();
+      this.simklRewatchPromptDialog = null;
       this.loadToken = (this.loadToken || 0) + 1;
       this.playResolveToken = Number(this.playResolveToken || 0) + 1;
       this.nativePlayerRequestToken = Number(this.nativePlayerRequestToken || 0) + 1;

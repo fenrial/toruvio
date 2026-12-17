@@ -69,6 +69,8 @@ export { MdbListSettingsStore } from "../../../data/local/mdbListSettingsStore.j
 
 export { AnimeSkipSettingsStore } from "../../../data/local/animeSkipSettingsStore.js";
 
+export { AudioSyncSettingsStore } from "../../../data/local/audioSyncSettingsStore.js";
+
 export {
   QbittorrentSettingsStore,
   QBITTORRENT_SETTINGS_DEFAULTS,
@@ -282,7 +284,6 @@ export {
   normalizeTmdbLanguageCode,
   labelForSubtitlePlaybackLanguage,
   subtitleLanguageOptionCode,
-  renderModeLabel,
   escapeSelector,
   plannedSubtitle,
   focusKeySelector,

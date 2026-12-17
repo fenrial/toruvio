@@ -4,6 +4,7 @@ import { renderMdblistIntegrationDetail } from "./settingsIntegrationDetailMdbli
 import { renderAnimeskipIntegrationDetail } from "./settingsIntegrationDetailAnimeskip.js";
 import { renderTorrentioIntegrationDetail } from "./settingsIntegrationDetailTorrentio.js";
 import { renderQbittorrentIntegrationDetail } from "./settingsIntegrationDetailQbittorrent.js";
+import { renderUsenetIntegrationDetail } from "./settingsIntegrationDetailUsenet.js";
 
 export function createSettingsScreenMethods08() {
   return {
@@ -16,7 +17,8 @@ export function createSettingsScreenMethods08() {
           mdblist: "integration:hub:mdblist",
           animeskip: "integration:hub:animeskip",
           torrentio: "integration:hub:torrentio",
-          qbittorrent: "integration:hub:qbittorrent"
+          qbittorrent: "integration:hub:qbittorrent",
+          usenet: "integration:hub:usenet"
         };
         this.contentFocusKey = focusByIntegration[key] || "integration:hub:tmdb";
       });
@@ -25,6 +27,7 @@ export function createSettingsScreenMethods08() {
       if (key === "mdblist") return renderMdblistIntegrationDetail.call(this, model);
       if (key === "torrentio") return renderTorrentioIntegrationDetail.call(this, model);
       if (key === "qbittorrent") return renderQbittorrentIntegrationDetail.call(this, model);
+      if (key === "usenet") return renderUsenetIntegrationDetail.call(this, model);
       return renderAnimeskipIntegrationDetail.call(this, model);
     }
   };
