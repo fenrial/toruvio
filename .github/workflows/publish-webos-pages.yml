@@ -42,13 +42,19 @@ jobs:
       - name: Build 720p IPK
         run: npm run package:webos:720
 
+      - uses: actions/configure-pages@v5
+        id: pages
+
       - name: Prepare Pages site
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           VERSION=$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
           mkdir -p site
 
           cp "space.toruvio.webos_${VERSION}_all.ipk" site/toruvio-webos-1080p.ipk
           cp "space.toruvio.webos_${VERSION}_1280x720_all.ipk" site/toruvio-webos-720p.ipk
+          node scripts/generate-homebrew-manifest.mjs site
 
           cat > site/index.html <<'EOF'
           <!doctype html>
@@ -62,15 +68,17 @@ jobs:
             <h1>Toruvio для LG webOS</h1>
             <p>IPK-пакеты для установки на телевизор:</p>
             <ul>
-              <li><a href="toruvio-webos-1080p.ipk" download>Скачать IPK — 1920×1080 (UHD)</a></li>
-              <li><a href="toruvio-webos-720p.ipk" download>Скачать IPK — 1280×720 (Full HD)</a></li>
+              <li><a href="toruvio-webos-1080p.ipk" download>Скачать IPK — 1920×1080</a></li>
+              <li><a href="toruvio-webos-720p.ipk" download>Скачать IPK — 1280×720</a></li>
             </ul>
-            <p>Установка: скачайте IPK на ПК и установите через webOS Dev Mode (<code>ares-install</code>) или укажите ссылку в Homebrew Channel.</p>
+            <h2>Установка через Homebrew Channel</h2>
+            <p>В Homebrew Channel откройте Settings → Repositories → Add repository и добавьте адрес:</p>
+            <p><a href="manifest.json"><code>manifest.json</code></a> — репозиторий Homebrew с Toruvio (пакет 1920×1080).</p>
+            <p>После добавления репозитория найдите Toruvio в разделе Browse и нажмите Install.</p>
+            <p>Установка без Homebrew: скачайте IPK на ПК и установите через webOS Dev Mode (<code>ares-install</code>).</p>
           </body>
           </html>
           EOF
-
-      - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
